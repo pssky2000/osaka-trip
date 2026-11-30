@@ -283,6 +283,12 @@ nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;mar
 .it .body{flex:1;min-width:0}
 .it .ttl{font-weight:700}
 .it .plc{font-size:calc(14px*var(--fs));color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .stay{font-size:calc(13px*var(--fs));color:var(--sub);margin-top:1px}
+.it .stay.fix{color:var(--ink,#222);font-weight:700}
+.it .tm-was{font-size:calc(12px*var(--fs));font-weight:400;color:var(--sub);line-height:1.25;margin-top:2px}
+.it .dep{display:inline-flex;align-items:baseline;gap:6px;margin-top:5px;padding:4px 10px;border-radius:999px;background:var(--warn-soft);color:var(--warn);font-size:calc(14px*var(--fs));max-width:100%;flex-wrap:wrap;row-gap:0;border-radius:14px}
+.it .dep b{font-size:calc(17px*var(--fs));font-weight:800}
+.it .dep span{color:var(--sub)}
 .imap-wrap{position:relative}.imap-sw{position:absolute;top:8px;right:8px;z-index:500;background:var(--card)}
 .imap{height:calc(190px*var(--fs));border-radius:12px;overflow:hidden;margin:10px 0 0;border:1px solid var(--line);background:#cfd8d2}
 /* 닫기: 다른 단추와 다르게 테두리만 (2026-11-21 사용자: 색이 같아 구분 안 됨) */
@@ -983,7 +989,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-21';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-22';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1542,7 +1548,8 @@ function kakaoFabRefresh() { var k = el('#kakao-fab'); if (k) k.style.display = 
 function kakaoMenu() {
   var t = kakaoTarget();
   var sh = sheet('<h3>💬 카톡으로 보내기</h3>' +
-    '<button class="btn km-opt" data-km="open" style="margin-top:6px">💬 카톡 바로 열기<div class="small muted">그냥 하고 싶은 말을 쓸 때 — 카톡 앱이 열려요</div></button>' +
+    (navigator.share ? '<button class="btn km-opt" data-km="room" style="margin-top:6px">💬 단톡방 골라서 열기<div class="small muted">공유 창에서 카카오톡 → 단톡방을 누르세요 (최근 방이 맨 위)</div></button>' : '') +
+    '<button class="btn km-opt" data-km="open" style="margin-top:8px">📱 카톡 앱만 열기<div class="small muted">마지막에 보던 화면이 열려요</div></button>' +
     (t ? '<button class="btn km-opt" data-km="text" style="margin-top:8px">📝 이 화면 내용을 글로<div class="small muted">' + esc((t.querySelector('small') || {}).textContent || '이 화면 내용') + ' — 글자로 정리해서</div></button>' : '') +
     '<button class="btn km-opt" data-km="view" style="margin-top:8px">📸 지금 보이는 화면 그대로<div class="small muted">폰 화면에 보이는 만큼 그림 한 장으로</div></button>' +
     '<button class="btn km-opt" data-km="page" style="margin-top:8px">📜 이 페이지 전체 (길게)<div class="small muted">위에서 아래 끝까지 긴 그림 한 장으로</div></button>' +
@@ -1554,6 +1561,7 @@ function kakaoMenu() {
       var k = b.dataset.km;
       closeSheet();
       if (k === 'open') { openKakao(); return; }   // 2026-11-21 사용자 요청
+      if (k === 'room') { navigator.share({ text: ' ' }).catch(function () {}); return; }   // 일반 단톡방은 바로 여는 길이 없음 → 방 고르기 (2026-11-30 사용자 요청)
       if (k === 'text') { var tb = kakaoTarget(); if (tb) tb.click(); return; }
       setTimeout(function () { captureShare(k === 'page'); }, 350);   // 창이 닫힌 뒤 찍음
     };
@@ -2539,7 +2547,7 @@ function viewDay(date) {
   var list = '';
   its.forEach(function (it, i) {
     if (i > 0) list += segHtml(its, i);
-    list += itemHtml(it, letterOf[it.id]);
+    list += itemHtml(it, letterOf[it.id], stayOf(its, i));
   });
   if (!its.length) list = '<p class="muted">일정이 없습니다.</p>';
 
@@ -2568,22 +2576,62 @@ function viewDay(date) {
     photoCard(date, md(date) + '(' + wd(date) + ') 사진');
 }
 
-function itemHtml(it, letter) {
+function itemHtml(it, letter, stay) {
   // ✏️ 변경됨: 고친 뒤 24시간 안 + 내가 아직 안 열어 봄 + 내가 고친 게 아님 (2026-11-17, 열어 보면 사라짐 — 이 폰에 기억)
   var changed = it.updated_at && isRecent(it.updated_at) && it.updated_by !== S.me.name && LS.get('trip_seenchg', {})[it.id] !== it.updated_at;
   var cmts = S.D.comments.filter(function (c) { return c.item_id === it.id; }).length;
   return '<li class="it ty-' + esc(it.type) + (it.fixed ? ' fixed' : '') + (changed ? ' changed' : '') + '" data-id="' + esc(it.id) + '">' +
-    '<div class="tm">' + esc(it.time || '--:--') + (it.fixed ? '<div class="lock">🔒 고정</div>' : '') + '</div>' +
+    '<div class="tm">' + esc(stay && stay.was ? stay.dep : (it.time || '--:--')) + (stay && stay.was ? '<div class="tm-was">일정표<br><s>' + esc(stay.was) + '</s></div>' : '') + (it.fixed ? '<div class="lock">🔒 고정</div>' : '') + '</div>' +
     '<div class="bar"></div>' +
     '<div class="body" data-open="' + esc(it.id) + '">' +
       '<div class="ttl">' + itemIcon(it) + ' ' + esc(it.title) + '</div>' +
       (nameOf(it) ? '<div class="plc">📍 ' + esc(nameOf(it)) + '</div>' : '') +
+      (stay ? '<div class="stay' + (stay.fix ? ' fix' : '') + '">⏱ ' + esc(stay.txt) + '</div>' : '') +
+      (stay && stay.dep ? '<div class="dep">🚩 <b>' + esc(stay.dep) + ' 출발</b>' + (stay.to ? ' <span>→ ' + esc(stay.to) + (stay.note ? ' (' + esc(stay.note) + ')' : '') + '</span>' : '') + '</div>' : '') +
       (it.memo ? (altMemo(it) ? '<div class="memo alt"><span class="ghostpin">📍 </span>' + esc(altParts(it).name) + '</div>' : '<div class="memo">' + esc(memoClean(it.memo)) + '</div>') : '') +
       '<div class="row" style="gap:6px;margin-top:2px">' + (changed ? '<span class="chg">✏️ 변경됨</span>' : '') + (cmts ? '<span class="chip">💬 ' + cmts + '</span>' : '') + '</div>' +
     '</div>' +
     '<div class="side">' + (letter ? '<span class="letter">' + letter + '</span>' : '') +
       '</div>' +
   '</li>';
+}
+/* ⏱ 머무는 시간 (2026-11-30 사용자 요청: 시작 시각만 있어 얼마나 걸리는지 모름)
+   끝 시각을 적었으면 그대로(진하게), 아니면 바로 다음 일정 시작 − 이동 시간으로 짐작(약 …) */
+/* 차 시간: 위 🚗 줄(segHtml)과 같은 출발점(i 또는 그 앞에서 위치가 있는 마지막 일정) → j */
+function moveMin(its, i, j) {
+  var a = null, b = its[j];
+  for (var k = i; k >= 0; k--) if (hasLL(its[k])) { a = its[k]; break; }
+  if (!a || !hasLL(b) || haversine(a, b) > 300) return 0;
+  var r = S.routes[ll(a) + '>' + ll(b)]; return r ? r.min : 0;
+}
+/* 🚩 이동 일정의 출발 = 다음 일정 시작 − 차 시간 (5분 단위로 당김). 일정표 시각보다 늦으면 그만큼 앞 일정에 더 머묾
+   (2026-11-30 사용자: 08:30 출발 + 36분 = 09:06인데 09:30 시작이라 너무 차이남 → 출발 전 머무는 시간을 늘림) */
+function moveDep(its, i) {
+  var it = its[i], nx = its[i + 1]; if (!it || it.type !== 'move' || it.end_time || !it.time || !nx || !nx.time) return null;
+  var mv = moveMin(its, i, i + 1); if (!mv) return null;
+  var s = toMin(it.time), d = Math.floor((toMin(nx.time) - mv) / 5) * 5;
+  return { mv: mv, dep: Math.max(s, d), arr: toMin(nx.time) };
+}
+function stayOf(its, i) {
+  var it = its[i], s = toMin(it.time); if (s === null || it.type === 'flight') return null;
+  var nx = its[i + 1]; if (nx && !nx.time) nx = null;
+  var to = nx ? (nameOf(nx) || nx.title) : '';
+  if (it.end_time) { var e = toMin(it.end_time); if (e !== null) { if (e <= s) e += 1440; return { fix: true, txt: it.end_time + '까지 · ' + durText(e - s), dep: nx && it.type !== 'move' ? it.end_time : '', to: to }; } }
+  if (!nx || (it.type === 'move' && nx.type === 'flight')) return null;   // 공항 미팅 → 비행기: 비행기 카드가 따로 알려 줌
+  var md0 = moveDep(its, i);
+  if (it.type === 'move') {
+    if (md0) return { txt: '차로 약 ' + durText(md0.mv) + ' · ' + fromMin(md0.arr) + ' 도착', dep: fromMin(md0.dep), to: to, was: md0.dep > s ? it.time : '' };
+    var g = toMin(nx.time) - s; return g >= 10 && g <= 720 ? { txt: '약 ' + durText(Math.round(g / 5) * 5) + ' 걸림', dep: it.time, to: to } : null;
+  }
+  var nd = moveDep(its, i + 1);   // 다음이 이동 일정이면 그 출발까지 머묾
+  var e2 = nd ? nd.dep : toMin(nx.time), mv = nd ? 0 : moveMin(its, i, i + 1);
+  var st = e2 - s - mv;
+  if (st < 10 || st > 720) return null;
+  /* 🚩 출발 시각 (2026-11-30 사용자 요청: 몇 시까지 어디에 모여야 하는지 한눈에) — 차로 옮겨 갈 때만, 5분 단위로 당겨서 */
+  var dep = mv ? fromMin(Math.floor((e2 - mv) / 5) * 5) : '';
+  /* 호텔을 떠날 때는 꼭 보여 줌 (2026-11-30 사용자: 체크아웃 뒤 출발 시각이 없음). 다음 곳 위치가 없어 차 시간을 모르면 다음 일정 시각으로 */
+  if (!dep && !nd && it.type === 'hotel' && !hasLL(nx)) return { txt: '약 ' + durText(Math.round(st / 5) * 5) + ' 머묾', dep: nx.time, to: to, note: '차 시간 모름' };
+  return { txt: '약 ' + durText(Math.round(st / 5) * 5) + ' 머묾', dep: dep, to: to };
 }
 /* 🕐 '언제 했는지' 시각(댓글·마지막 수정·기본값 저장·변경기록 등)은 서버가 일본 시각으로 적음 → 폰이 있는 곳 시각으로 보여 줌 (2026-11-21 사용자 요청)
    일정 시각(04:00 출발 등)은 그 장소 시각 그대로. 일본에 가서 폰 시각이 태국으로 바뀌면 그대로 보임 */
@@ -2996,6 +3044,8 @@ function editItem(it, preset) {
     '<div class="row"><div style="flex:1"><label class="lb">날짜</label><select class="inp" id="e-date">' + dates().map(function (d) { return '<option value="' + d + '"' + (d === it.date ? ' selected' : '') + '>' + md(d) + '(' + wd(d) + ')</option>'; }).join('') + '</select></div>' +
     '<div style="flex:1"><label class="lb">시각 (눌러서 고르기)</label><input class="inp" id="e-time" readonly placeholder="🕐 고르기" style="cursor:pointer" value="' + esc(it.time) + '"></div></div>' +
     '<div id="e-tp" style="display:none;margin-top:8px"><div id="e-tpg"></div><button type="button" class="btn sm ghost" id="e-tclear" style="margin-top:6px">시각 비우기</button></div>' +
+    '<label class="lb">끝 시각 <span class="small muted">(꼭 필요할 때만 · 비워 두면 다음 일정까지로 자동 계산)</span></label><input class="inp" id="e-end" readonly placeholder="🕐 고르기 (안 적어도 돼요)" style="cursor:pointer" value="' + esc(it.end_time || '') + '">' +
+    '<div id="e-ep" style="display:none;margin-top:8px"><div id="e-epg"></div><button type="button" class="btn sm ghost" id="e-eclear" style="margin-top:6px">끝 시각 비우기</button></div>' +
     '<label class="lb">종류' + (ty0 ? '' : ' <span class="small muted">(골라 주세요)</span>') + '</label><input type="hidden" id="e-type" value="' + esc(ty0) + '"><div class="tygrid" id="e-tyg">' + Object.keys(TYPES).filter(function (k) { return k !== 'golf' || golfOn() || ty0 === 'golf'; }).map(function (k) { return '<button type="button" data-ty="' + k + '"' + (k === ty0 ? ' class="on"' : '') + '><span class="e">' + TYPES[k][0] + '</span>' + TYPES[k][1] + '</button>'; }).join('') + '</div>' +
     '<label class="lb">할 일 <span class="small muted">(종류를 고르면 자동으로 채워져요. 고쳐 써도 돼요)</span></label><input class="inp" id="e-title" value="' + esc(it.title) + '" placeholder="예) 저녁">' +
     '<div class="fbox"><div class="fbt">📍 장소</div>' +
@@ -3025,6 +3075,12 @@ function editItem(it, preset) {
     if (open) timeGrid(el('#e-tpg', sh), el('#e-time', sh).value, function (v) { el('#e-time', sh).value = v; tp.style.display = 'none'; });
   };
   el('#e-tclear', sh).onclick = function () { el('#e-time', sh).value = ''; el('#e-tp', sh).style.display = 'none'; };
+  el('#e-end', sh).onclick = function () {
+    var ep = el('#e-ep', sh), open = ep.style.display === 'none';
+    ep.style.display = open ? '' : 'none';
+    if (open) timeGrid(el('#e-epg', sh), el('#e-end', sh).value, function (v) { el('#e-end', sh).value = v; ep.style.display = 'none'; });
+  };
+  el('#e-eclear', sh).onclick = function () { el('#e-end', sh).value = ''; el('#e-ep', sh).style.display = 'none'; };
   if (el('#e-clear', sh)) el('#e-clear', sh).onclick = function () { loc = { lat: '', lng: '', gurl: '' }; el('#e-ll', sh).textContent = '위치 없음'; };
   // 이름으로 찾기 → 고르면 위치와 이름을 채움
   var setLoc = function (r, name) {
@@ -3224,7 +3280,7 @@ function editItem(it, preset) {
       title: el('#e-title', sh).value.trim(), type: el('#e-type', sh).value || 'etc',
       place: el('#e-place', sh).value.trim(), display: el('#e-display', sh).value.trim(),
       lat: loc.lat, lng: loc.lng, gurl: loc.gurl || '', memo: el('#e-memo', sh).value.trim(), fixed: el('#e-fixed', sh).checked,
-      round_id: it.round_id || ''
+      end_time: el('#e-end', sh).value || '', round_id: it.round_id || ''
     };
     if (preset && preset.ord !== undefined) out.ord = preset.ord;
     el('#e-msg', sh).textContent = '저장 중…';
