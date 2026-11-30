@@ -989,7 +989,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-23';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-24';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1548,8 +1548,7 @@ function kakaoFabRefresh() { var k = el('#kakao-fab'); if (k) k.style.display = 
 function kakaoMenu() {
   var t = kakaoTarget();
   var sh = sheet('<h3>💬 카톡으로 보내기</h3>' +
-    (navigator.share ? '<button class="btn km-opt" data-km="room" style="margin-top:6px">💬 단톡방 골라서 열기<div class="small muted">공유 창에서 카카오톡 → 단톡방을 누르세요 (최근 방이 맨 위)</div></button>' : '') +
-    '<button class="btn km-opt" data-km="open" style="margin-top:8px">📱 카톡 앱만 열기<div class="small muted">마지막에 보던 화면이 열려요</div></button>' +
+    '<button class="btn km-opt" data-km="room" style="margin-top:6px">💬 단톡방 열기<div class="small muted">' + (navigator.share ? '카카오톡을 고르고 단톡방을 누르면 대화창이 열려요' : '카톡 앱이 열려요') + '</div></button>' +
     (t ? '<button class="btn km-opt" data-km="text" style="margin-top:8px">📝 이 화면 내용을 글로<div class="small muted">' + esc((t.querySelector('small') || {}).textContent || '이 화면 내용') + ' — 글자로 정리해서</div></button>' : '') +
     '<button class="btn km-opt" data-km="view" style="margin-top:8px">📸 지금 보이는 화면 그대로<div class="small muted">폰 화면에 보이는 만큼 그림 한 장으로</div></button>' +
     '<button class="btn km-opt" data-km="page" style="margin-top:8px">📜 이 페이지 전체 (길게)<div class="small muted">위에서 아래 끝까지 긴 그림 한 장으로</div></button>' +
@@ -1561,7 +1560,7 @@ function kakaoMenu() {
       var k = b.dataset.km;
       closeSheet();
       if (k === 'open') { openKakao(); return; }   // 2026-11-21 사용자 요청
-      if (k === 'room') { navigator.share({ text: ' ' }).catch(function () {}); return; }   // 일반 단톡방은 바로 여는 길이 없음 → 방 고르기 (2026-11-30 사용자 요청)
+      if (k === 'room') { if (navigator.share) navigator.share({ text: ' ' }).catch(function () {}); else openKakao(); return; }   // 폰 시험 뒤 하나로 합침 (2026-11-30). 공유 창이 없는 곳은 카톡 앱만   // 일반 단톡방은 바로 여는 길이 없음 → 방 고르기 (2026-11-30 사용자 요청)
       if (k === 'text') { var tb = kakaoTarget(); if (tb) tb.click(); return; }
       setTimeout(function () { captureShare(k === 'page'); }, 350);   // 창이 닫힌 뒤 찍음
     };
