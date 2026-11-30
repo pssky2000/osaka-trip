@@ -754,6 +754,8 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .wp-money{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
 .wp-money>div{display:flex;flex-direction:column;background:var(--bg);border-radius:10px;padding:8px 2px}
 .wp-money span:first-child{font-size:calc(12px*var(--fs));color:var(--sub)}
+.wp-split{align-items:center}
+.wp-op{font-weight:900;font-size:calc(18px*var(--fs));color:var(--pri);padding:0 2px}
 .wp-money b{font-size:calc(16px*var(--fs))}
 .wp-day{margin:10px 0 4px;font-weight:700;font-size:calc(14px*var(--fs))}
 .wp-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -1004,7 +1006,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-46';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-47';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2348,9 +2350,11 @@ function wrapHtml() {
     /* 2026-12-01: 계약금·잔금(여행 전)도 지출에 들어와 '현지 총 지출'과 나눔 · 원화 크게 */
     var loc = c.byPhase.mid + c.byPhase.post;
     var manR = function (n) { n = Math.round(n); return Math.abs(n) >= 1e5 ? num(Math.round(n / 1e4)) + '만원' : num(n) + '원'; };   // 좁은 칸: 만원 단위 정수
-    if (c.total) h += '<div class="wp-sec"><b>💰 경비 요약</b><div class="wp-money"><div><span>여행 총 경비</span><b>' + manR(c.total * c.rate) + '</b><span class="small muted">' + (c.byPhase.pre ? '여행 전 ' + manR(c.byPhase.pre * c.rate) + ' 포함' : bahtInt(c.total)) + '</span></div>' +
-      '<div><span>가정당 평균</span><b>' + manR(c.total / names.length * c.rate) + '</b><span class="small muted">' + names.length + '가정</span></div>' +
-      '<div><span>현지 경비</span><b>' + manR(loc * c.rate) + '</b><span class="small muted">' + bahtInt(loc) + '</span></div></div></div>';
+    /* 여행 총 경비 = 여행 전 + 현지 경비 (2026-12-01 사용자: 현지 경비는 총 경비 안에 들어가야) */
+    if (c.total) h += '<div class="wp-sec"><b>💰 경비 요약</b>' +
+      '<div class="wp-money" style="grid-template-columns:1fr"><div><span>여행 총 경비</span><b>' + manR(c.total * c.rate) + '</b><span class="small muted">가정당 평균 ' + manR(c.total / names.length * c.rate) + ' (' + names.length + '가정)</span></div></div>' +
+      (c.byPhase.pre ? '<div class="wp-money wp-split" style="grid-template-columns:1fr auto 1fr"><div><span>✈️ 여행 전</span><b>' + manR(c.byPhase.pre * c.rate) + '</b><span class="small muted">계약금·잔금 등</span></div><span class="wp-op">+</span>' +
+        '<div><span>🗾 현지 경비</span><b>' + manR(loc * c.rate) + '</b><span class="small muted">' + bahtInt(loc) + '</span></div></div>' : '') + '</div>';
   }
   // 날짜별 사진 (⭐ 고른 사진 먼저, 없으면 최근 3장)
   var ph = S.D.photos || [], ds = dates().filter(function (d) { return ph.some(function (p) { return p.date === d; }); });
