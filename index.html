@@ -522,6 +522,29 @@ nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;mar
 .mic-fab{position:fixed;right:14px;bottom:90px;z-index:41;width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:#37474f;color:#fff;padding:0;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}   /* 앱 초록과 겹치지 않게 진한 남회색 */
 .mic-fab svg{display:block;pointer-events:none}
 .cam-fab{background:#37474f}
+#qcam{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;display:flex;flex-direction:column}
+html.qcam-on body{overflow:hidden}
+#qcam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#qcam .qc-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#qcam .qc-flash.go{animation:qcfl .25s ease-out}
+@keyframes qcfl{from{opacity:.85}to{opacity:0}}
+#qcam .qc-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 6px;background:linear-gradient(rgba(0,0,0,.65),rgba(0,0,0,0));font-size:1.05em}
+#qcam .qc-x{width:46px;height:46px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:22px;flex:0 0 auto}
+#qcam .qc-hint{position:relative;margin:0 12px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.55);font-size:.86em;line-height:1.45}
+#qcam .qc-hint b{color:#ffd54f;font-weight:700}
+#qcam .qc-msg{position:relative;margin:auto 20px;text-align:center;font-size:1.05em;line-height:1.6}
+#qcam .qc-tip{position:absolute;right:12px;bottom:118px;padding:8px 11px;border-radius:12px;background:rgba(0,0,0,.62);font-size:.86em;line-height:1.5;text-align:left}
+#qcam .qc-tip b{color:#ffd54f}
+#qcam .qc-tip::after{content:'';position:absolute;right:30px;bottom:-9px;border:9px solid transparent;border-bottom:0;border-top-color:rgba(0,0,0,.62)}
+#qcam .qc-bot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;padding:18px 22px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.7))}
+#qcam .qc-last{width:62px;height:62px;border-radius:12px;border:2px solid #fff;background:#222 center/cover;display:flex;align-items:flex-end;justify-content:center}
+#qcam .qc-last span{background:rgba(0,0,0,.65);border-radius:8px;padding:0 6px;margin-bottom:3px;font-size:.85em;font-weight:700}
+#qcam .qc-shot{width:84px;height:84px;border-radius:50%;border:6px solid rgba(255,255,255,.55);background:#fff;background-clip:padding-box;padding:0}
+#qcam .qc-shot:active{transform:scale(.92)}
+#qcam .qc-shot:disabled{opacity:.4}
+#qcam .qc-sys{width:62px;height:62px;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.45);color:#fff;font-size:20px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
+#qcam .qc-sys span{font-size:11px;line-height:1.15;font-weight:700}
+
 /* 카톡 고르기 창 단추: 제목 한 줄 + 아래 작은 설명 (2026-11-21 글자 뒤섞임 고침) */
 .btn.km-opt{display:block;width:100%;white-space:normal;text-align:left;padding:12px 14px;line-height:1.35;font-weight:700}.btn.km-opt .small{display:block;font-weight:400;margin-top:2px}
 .tr-fab{background:#1a73e8}   /* 🌐 번역: 구글 번역 파랑 (2026-11-21 사용자 고름) */
@@ -960,7 +983,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-19';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-21';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -1464,6 +1487,53 @@ function camDate() {
   if (/^\d{4}-/.test(S.tab) && ds.indexOf(S.tab) >= 0) return S.tab;
   return ds[0];
 }
+/* ⚡ 빠른 촬영 (2026-11-30 사용자 A안): 앱 안 카메라 화면 → 셔터를 누르면 확인 없이 바로 폰(Download)에 저장 + 그날 사진에 올림, 연달아 찍기.
+   어두운 곳·줌·중요한 사진은 [기본 카메라](폰 카메라 앱)로 — 안내를 화면에 짧게 보여 줌 */
+function qcamOk() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false; }
+function qcamOpen() {
+  if (el('#qcam')) return;
+  var d = camDate(), n = 0, stream = null, busy = false;
+  var box = document.createElement('div'); box.id = 'qcam';
+  box.innerHTML =
+    '<video id="qc-v" playsinline muted autoplay></video><div class="qc-flash" id="qc-fl"></div>' +
+    '<div class="qc-top"><b>⚡ 빠른 촬영 · ' + md(d) + '(' + wd(d) + ') 사진</b><button class="qc-x" id="qc-x" aria-label="닫기">✕</button></div>' +
+    '<div class="qc-hint">셔터를 누르면 <b>바로 저장</b>돼요</div>' +
+    '<div class="qc-tip"><b>이럴 땐 기본 카메라</b><br>🌙 어두운 곳<br>🔍 멀리 당겨 찍기<br>⭐ 꼭 잘 나와야 할 사진</div>' +
+    '<div class="qc-msg" id="qc-msg">카메라를 켜는 중…</div>' +
+    '<div class="qc-bot"><div class="qc-last" id="qc-last"><span id="qc-n"></span></div>' +
+    '<button class="qc-shot" id="qc-shot" aria-label="찍기" disabled></button>' +
+    '<button class="qc-sys" id="qc-sys">📷<span>기본<br>카메라</span></button></div>';
+  document.body.appendChild(box); document.documentElement.classList.add('qcam-on');
+  var v = el('#qc-v', box), msg = el('#qc-msg', box);
+  function stop() { if (stream) stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); stream = null; }
+  function close() { stop(); box.remove(); document.documentElement.classList.remove('qcam-on'); document.removeEventListener('visibilitychange', onVis); if (n) renderMain(); }
+  function onVis() { if (document.hidden) close(); }   // 다른 앱으로 가면 카메라를 끔 (배터리·개인정보)
+  document.addEventListener('visibilitychange', onVis);
+  el('#qc-x', box).onclick = close;
+  el('#qc-sys', box).onclick = function () { close(); var i = el('#cam-in'); if (i) i.click(); };   // 폰 카메라 앱 (예전 방식)
+  navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 4032 }, height: { ideal: 3024 } } }).then(function (s) {
+    if (!el('#qcam')) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+    stream = s; v.srcObject = s; msg.style.display = 'none'; el('#qc-shot', box).disabled = false;
+  }, function (e) {
+    msg.innerHTML = (e && e.name === 'NotAllowedError' ? '카메라 사용이 막혀 있어요.<br>폰 설정에서 크롬의 카메라를 허용하거나' : '이 폰에서는 빠른 촬영을 쓸 수 없어요.') + '<br><button class="btn pri" id="qc-fb" style="margin-top:12px">📷 기본 카메라로 찍기</button>';
+    el('#qc-fb', box).onclick = el('#qc-sys', box).onclick;
+  });
+  el('#qc-shot', box).onclick = function () {
+    if (!stream || busy || !v.videoWidth) return;
+    busy = true;
+    var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+    var fl = el('#qc-fl', box); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go');
+    if (navigator.vibrate) { try { navigator.vibrate(30); } catch (er) {} }
+    c.toBlob(function (b) {
+      busy = false; if (!b) { toast('찍지 못했어요. 다시 눌러 주세요.'); return; }
+      var t = new Date(), f = new File([b], 'qcam_' + t.getTime() + '.jpg', { type: 'image/jpeg', lastModified: t.getTime() });
+      n++; el('#qc-n', box).textContent = n + '장';
+      el('#qc-last', box).style.backgroundImage = 'url(' + c.toDataURL('image/jpeg', 0.5) + ')';
+      saveToPhone(f, d); uploadPhotos(d, [f], { cam: true });
+    }, 'image/jpeg', 0.92);
+  };
+}
 /* 💬 카톡 떠 있는 단추 (2026-11-21 사용자 요청): 그 화면의 [카톡으로 …] 단추와 같은 내용을 보냄 · 그런 단추가 없는 화면에서는 숨김
    처음 자리: 카메라 단추 위 · 꾹 눌러 끌면 옮겨짐(다른 단추와 같이 trip_fab에 기억) */
 function kakaoTarget() { var m = el('#main'); return m ? m.querySelector('[data-share]') : null; }
@@ -1927,7 +1997,7 @@ function render() {
   if (el('#calc-fab')) bindFab(el('#calc-fab'), 'calc', calcOpen);   // 🧮 계산기 (2026-11-23)
   if (el('#kakao-fab')) bindFab(el('#kakao-fab'), 'kakao', kakaoMenu);   // 꾹 눌러 옮기기 (2026-11-21)
   if (el('#cam-fab')) {
-    bindFab(el('#cam-fab'), 'cam', null);
+    bindFab(el('#cam-fab'), 'cam', function (ev) { if (qcamOk()) { ev.preventDefault(); qcamOpen(); } });   // ⚡ 빠른 촬영 (2026-11-30 사용자 A안). 안 되는 폰은 예전처럼 기본 카메라
     el('#cam-in').onchange = function () {   // 찍은 사진은 그날(여행 중이면 오늘) 사진 칸으로
       var fs = Array.prototype.slice.call(this.files || []); this.value = ''; if (!fs.length) return;
       var d = camDate(); fs.forEach(function (f) { saveToPhone(f, d); }); toast('📸 ' + md(d) + '(' + wd(d) + ') 사진에 올리는 중… (폰 갤러리에도 저장)', null, 4000); uploadPhotos(d, fs, { cam: true });
@@ -5278,7 +5348,11 @@ function origDataUrl(f) {
   return shrinkImage(f, 6000, 0.92);
 }
 /* 원본 대기열: 올릴 원본 사본을 폰(앱 저장소)에 잠시 보관 → 앱을 닫았다 열어도 이어서 올림. 다 올라가면 사본만 지움(갤러리 사진은 그대로) */
-var origQ = [], origRun = false, origHas = {}, origHold = 0;
+var origQ = [], origRun = false, origHas = {}, origHold = 0, origForce = false;
+/* 폰 데이터(LTE·5G)로 연결돼 있는지 — 안드로이드 크롬만 알 수 있음. 아이폰·PC는 모름 → 예전처럼 바로 올림 */
+function onCellular() { var c = window.__previewConn || navigator.connection; return !!(c && c.type === 'cellular'); }
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-origgo]'); if (!b) return; origForce = true; pumpOrig(); });
+try { navigator.connection && navigator.connection.addEventListener('change', function () { if (!onCellular()) origForce = false; setTimeout(resumeOrig, 1500); }); } catch (e) {}
 function pdel(k) { pdb().then(function (db) { if (!db) return; try { db.transaction('p', 'readwrite').objectStore('p').delete(k); } catch (e) {} }); }
 function origList() { try { return JSON.parse(localStorage.getItem('trip_origq') || '[]'); } catch (e) { return []; } }
 function origListSet(a) { try { localStorage.setItem('trip_origq', JSON.stringify(a)); } catch (e) {} }
@@ -5308,6 +5382,10 @@ function pumpOrig() {
   if (origRun || origHold > 0) return;
   var st = function (t) { els('[data-pst]').forEach(function (e) { if (!/올리는 중/.test(e.textContent) || /원본/.test(e.textContent)) e.textContent = t; }); };
   if (!navigator.onLine) { st(origQ.length ? '💾 원본 ' + origQ.length + '장은 인터넷이 되면 올려요' : ''); return; }
+  if (origQ.length && onCellular() && !origForce) {   // 원본은 와이파이에서만 (2026-11-30 사용자: 데이터 아끼기). 화면용 사진은 이미 올라감
+    els('[data-pst]').forEach(function (e) { if (!/올리는 중/.test(e.textContent) || /원본/.test(e.textContent)) e.innerHTML = '📶 원본 ' + origQ.length + '장은 와이파이에서 올려요 <button class="btn sm" data-origgo>지금 데이터로 올리기</button>'; });
+    return;
+  }
   var j = origQ.shift();
   if (!j) { st(''); return; }
   origRun = true;
