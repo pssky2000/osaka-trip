@@ -989,7 +989,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-22';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-23';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4954,6 +4954,10 @@ function viewFee() {
 function expenseForm(e, preset) {
   var isNew = !e, names = memberNames();
   var today = localNow().date, ds = dates();
+  /* 여행 뒤에 쓴 돈(미참석자 지원금 등)도 적게 오늘 날짜를 더함 (2026-11-30 사용자 요청). 이미 적은 지출의 날짜도 목록에 */
+  ds = ds.slice(); if (today > ds[ds.length - 1]) ds.push(today);
+  if (e && e.date && ds.indexOf(e.date) < 0) { ds.push(e.date); ds.sort(); }
+  var dLb = function (d) { return md(d) + '(' + wd(d) + ')' + (d > S.D.settings.end_date ? ' 여행 뒤' : d < S.D.settings.start_date ? ' 여행 전' : ''); };
   e = e || Object.assign({ date: ds.indexOf(today) >= 0 ? today : (/^\d{4}-/.test(S.tab) ? S.tab : ds[0]), category: '식사', title: '', thb: '', krw: '', payer: '공금', kind: '공동', support_thb: '', participants: names.join(','), memo: '', receipt_id: '', item_id: '' }, preset || {});
   var canEdit = isNew || e.created_by === S.me.name || S.me.isAdmin;
   var holders = cashHolders().map(function (h) { return h.name; });
@@ -4973,7 +4977,7 @@ function expenseForm(e, preset) {
   }
   var html =
     '<h3>' + (isNew ? '＋ 지출 적기' : (canEdit ? '✏️ 지출 고치기' : '🧾 지출')) + '</h3>' +
-    '<div class="row" style="margin-bottom:8px"><label class="lb" style="margin:0;white-space:nowrap">📅 날짜</label><select class="inp" id="x-date" style="flex:1">' + ds.map(function (d) { return '<option value="' + d + '"' + (d === e.date ? ' selected' : '') + '>' + md(d) + '(' + wd(d) + ')</option>'; }).join('') + '</select></div>' +
+    '<div class="row" style="margin-bottom:8px"><label class="lb" style="margin:0;white-space:nowrap">📅 날짜</label><select class="inp" id="x-date" style="flex:1">' + ds.map(function (d) { return '<option value="' + d + '"' + (d === e.date ? ' selected' : '') + '>' + dLb(d) + '</option>'; }).join('') + '</select></div>' +
     '<div class="rc-box"><div class="row wrap-row"><label class="btn pri sm">영수증 찍기<input type="file" accept="image/*" capture="environment" id="x-cam" hidden></label>' +
       '<label class="btn sm">갤러리<input type="file" accept="image/*" id="x-pic" hidden></label></div>' +
       '<div class="rc-row"><div id="x-rimg"></div><span class="small" id="x-rst">' + (st.receipt ? '영수증 있음' : '영수증을 찍으면 금액을 자동으로 채워 드려요') + '</span></div></div>' +
