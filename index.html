@@ -660,6 +660,9 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .eqn{margin:8px 0}
 .eq-total{display:flex;align-items:center;justify-content:center;gap:10px;line-height:1.2;background:var(--pri-soft);border-radius:10px;padding:8px}   /* 스코어 내기 칸 소제목 띠와 같은 모양 */
 .eq-total .lab{font-weight:800;color:var(--pri);white-space:nowrap}
+.eq-phase{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:8px;font-size:calc(13px*var(--fs));color:var(--sub)}
+.eq-phase b{color:var(--ink)}
+.ph-h{margin:16px 2px 2px;font-size:calc(15px*var(--fs));font-weight:800;color:var(--pri);border-bottom:1px solid var(--line);padding-bottom:4px}
 .eq-total b{color:var(--pri)}
 .eq-total b{font-size:calc(20px*var(--fs))}
 .eq-row{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;gap:3px;margin-top:12px}
@@ -676,11 +679,12 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .seg-tabs.folder button{border-radius:12px 12px 0 0;border-bottom:0;padding:10px 0 8px;font-size:min(calc(13.5px*var(--fs)),4.7vw);letter-spacing:-.05em;color:var(--sub);background:var(--bg)}
 .seg-tabs.folder button.on{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);padding-top:12px;margin-top:-2px}
 .folder-body{padding-top:10px}
+.seg-tabs.folder.four button{font-size:min(calc(13.5px*var(--fs)),4.2vw)}   /* 경비 탭 4칸: '예상경비'가 아주 큰 글씨에서도 들어가게 (2026-12-01) */
 /* 회비 탭 세 칸: 누르면 아래 내용이 바뀜 */
-.sum3 button.fv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px;font:inherit;color:inherit;cursor:pointer;min-width:0}
+.sum3 button.fv{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px;font:inherit;color:inherit;cursor:pointer;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}   /* 세 칸 글자 높이를 위에서 맞춤 (2026-12-01 사용자) */
 .sum3 button.fv b{display:block;font-size:min(calc(17px*var(--fs)),5.4vw);white-space:nowrap;letter-spacing:-.03em}
 .sum3 button.fv .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:calc(11px*var(--fs));letter-spacing:-.04em}
-.sum3 button.fv.on{border:2px solid var(--pri);background:color-mix(in srgb,var(--pri) 12%,var(--card))}
+.sum3 button.fv.on{border:2px solid var(--pri);padding:7px 1px;background:color-mix(in srgb,var(--pri) 12%,var(--card))}
 .sum3 button.fv.on .lab{color:var(--pri);font-weight:700}
 .kv{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
 .kv:first-of-type{border-top:0}
@@ -692,6 +696,8 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .bal.good{color:var(--good)} .bal.bad{color:var(--bad)}
 .thanks{background:linear-gradient(135deg,rgba(255,193,7,.12),transparent)}
 .cat{display:grid;grid-template-columns:7.5em 1fr auto;gap:8px;align-items:center;margin-top:6px;font-size:calc(14px*var(--fs))}
+.cat .cat-amt{text-align:right;line-height:1.2;white-space:nowrap}
+.cat .cat-amt small{display:block;font-size:calc(11.5px*var(--fs));font-weight:400;color:var(--sub)}
 .fee-m{border-top:1px solid var(--line);padding:10px 0;margin-top:6px}
 .bank-split{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 .bank-split .bs-row{display:flex;justify-content:space-between;align-items:baseline;font-size:calc(16px*var(--fs));color:#2f6fd0;margin-top:2px}   /* 계좌·세이프박스: 같은 크기, 합계(흰색)와 다른 색 */
@@ -998,7 +1004,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-33';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-44';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4469,6 +4475,9 @@ function renderMainBehind() {
 
 /* ═════════ 경비 · 정산 · 회비 (2차본) ═════════ */
 var CATS = [['식사', '🍽️'], ['술·음료', '🍺'], ['마사지', '💆'], ['교통', '🚕'], ['팁', '💵'], ['관광', '🎫'], ['쇼핑', '🛍️'], ['개인 용돈', '👛'], ['기타', '⭐']];   // 개인 용돈: 회비(공금)에서 나눠 주는 용돈 (2026-11-22)
+/* ✈️ 여행 전 · 🗾 여행 중 · 🏠 여행 뒤 — 지출 날짜로 저절로 나눔 (2026-11-30 사용자). 여행 전(계약금·잔금 등)은 '어디에 썼나'·예상 대비에서 뺌 */
+function phaseOf(d) { var s = S.D.settings; return d < s.start_date ? 'pre' : d > s.end_date ? 'post' : 'mid'; }
+var PHASE_LB = { pre: '✈️ 여행 전', mid: '🗾 여행 중', post: '🏠 여행 뒤' };
 function catIcon(c) { for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === c) return CATS[i][1]; return '⭐'; }
 function won(n) { return num(Math.round(n)) + '원'; }
 function baht(n) { var v = Math.round(Number(n) * 100) / 100; return (v < 0 ? '-' : '') + '¥ ' + num(Math.abs(v)) + ' 엔'; }   // 빈칸은 줄이 안 바뀌는 빈칸   // 2026-11-25 사용자: '¥ 35,000 엔' (¥ 앞 + 엔 뒤)
@@ -4532,11 +4541,12 @@ function cashByHolder() {
 function calcSettle() {
   var names = memberNames(), paid = {}, owed = {}, enjoyed = {}, support = {};
   names.forEach(function (n) { paid[n] = 0; owed[n] = 0; enjoyed[n] = 0; support[n] = 0; });
-  var total = 0, common = 0, cashUsed = 0, bank = 0, personalShared = 0, supportTotal = 0, byCat = {}, byDay = {};
+  var total = 0, common = 0, cashUsed = 0, bank = 0, personalShared = 0, supportTotal = 0, byCat = {}, byDay = {}, byPhase = { pre: 0, mid: 0, post: 0 };
   (S.D.expenses || []).forEach(function (e) {
     var thb = expThb(e), sup = e.kind === '지원' ? thb : e.kind === '일부지원' ? expSup(e) : 0;
     var shared = thb - sup, parts = partsOf(e);
-    total += thb; byCat[e.category] = (byCat[e.category] || 0) + thb; byDay[e.date] = (byDay[e.date] || 0) + thb;
+    var ph = phaseOf(e.date); total += thb; byPhase[ph] += thb;
+    if (ph !== 'pre') { byCat[e.category] = (byCat[e.category] || 0) + thb; byDay[e.date] = (byDay[e.date] || 0) + thb; }
     parts.forEach(function (n) { if (enjoyed[n] !== undefined) enjoyed[n] += thb / parts.length; });
     if (e.payer === '공금') { common += thb; cashUsed += expCashThb(e); return; }
     if (e.payer === '통장') { bank += thb; return; }   // 회비 통장에서 낸 돈: 정산에서 빠짐, 엔 현금은 안 줄어듦
@@ -4565,7 +4575,7 @@ function calcSettle() {
   transfers.forEach(function (t) { net[t.from] -= t.krw; net[t.to] += t.krw; });
   var cash0 = Number(S.D.settings.common_cash_thb || 0), exThb = sumOf(exchanges(), 'thb'), cash = cash0 + exThb;
   return { names: names, paid: paid, owed: owed, bal: bal, enjoyed: enjoyed, support: support, total: total, common: common, cashUsed: cashUsed, cashLeft: cash - cashUsed, cash: cash, cash0: cash0, exThb: exThb, net: net,
-    personalShared: personalShared, supportTotal: supportTotal, bank: bank, byCat: byCat, byDay: byDay, transfers: transfers, rate: rate };
+    personalShared: personalShared, supportTotal: supportTotal, bank: bank, byCat: byCat, byDay: byDay, byPhase: byPhase, transfers: transfers, rate: rate };
 }
 /* 정산 표시: 누를 때의 금액(stamp)과 지금 금액이 같아야 ✓. 지출이 바뀌어 금액이 달라지면 stale(다시 눌러야 함) */
 function settleRow(key, who) { return (S.D.settle || []).filter(function (r) { return r.key === key && r.member === (who || ''); })[0]; }
@@ -4626,7 +4636,7 @@ function viewMoney() {
       '<div class="small muted" style="text-align:right">' + esc(S.D.settings.fee_asof || '') + ' 기준' + (c.exThb ? ' + 추가 환전 반영' : '') + '</div>' + bankSplit(fs.balance) + '</div>' +
     '<div class="cbox ctotal"><div class="ctop"><span class="lab">회비 예상 잔액</span><b class="big">' + won(Math.round(c.cashLeft * c.rate) + fs.balance) + '</b></div>' +
       '<div class="small muted">통장 ' + won(fs.balance) + ' + 남은 엔 현금 ' + baht(c.cashLeft) + ' × ' + c.rate + '원 = ' + won(Math.round(c.cashLeft * c.rate)) + '</div></div></div>' +
-    '<div class="seg-tabs folder' + (S.me.isAdmin ? ' four' : '') + '">' + [['fee', '🏦 회비'], ['list', S.me.isAdmin ? '🧾 지출' : '🧾 지출 기록']].concat(S.me.isAdmin ? [['est', '📊 예상']] : []).concat([['settle', '🤝 정산']]).map(function (t) {
+    '<div class="seg-tabs folder' + (S.me.isAdmin ? ' four' : '') + '">' + [['fee', '🏦 회비'], ['list', S.me.isAdmin ? '🧾 지출' : '🧾 지출 기록']].concat(S.me.isAdmin ? [['est', '📊 예상경비']] : []).concat([['settle', '🤝 정산']]).map(function (t) {
       return '<button class="' + (sub === t[0] ? 'on' : '') + '" data-mtab="' + t[0] + '">' + t[1] + '</button>';
     }).join('') + '</div><div class="folder-body">';
   if (sub === 'settle') return head + viewSettle(c) + '</div>';
@@ -4655,9 +4665,10 @@ function viewEstimate(c) {
   };
   var act = {}, actDay = {}, actTotal = 0;
   (S.D.expenses || []).forEach(function (e) {
+    if (phaseOf(e.date) === 'pre') return;   // 여행 전(계약금 등)은 예상 대비에서 뺌
     var w = expThb(e) * R; act[e.category] = (act[e.category] || 0) + w; actDay[e.date] = (actDay[e.date] || 0) + w; actTotal += w;
   });
-  if (!rows.length) return '<div class="card"><b>📊 예상 대비</b><p class="small muted">구글 시트 「예상」 탭에 예상 비용이 아직 없어요.</p></div>';
+  if (!rows.length) return '<div class="card"><b>📊 예상경비</b><p class="small muted">아직 적은 예상경비가 없어요.</p>' + (S.me.isAdmin ? '<button class="btn pri big-btn" data-act="est-add">＋ 예상 적기</button>' : '') + '</div>';
   var bar = function (a, e) {
     var p = e ? Math.round(a / e * 100) : (a ? 101 : 0);   // 예상 없이 쓴 돈은 주황 막대
     return '<div class="est-bar"><i class="' + (p > 100 ? 'over' : '') + '" style="width:' + Math.min(100, p) + '%"></i></div>';
@@ -4671,7 +4682,7 @@ function viewEstimate(c) {
   var cats = Object.keys(est).concat(Object.keys(act).filter(function (k) { return !est[k]; }))
     .sort(function (a, b) { var w = function (k) { return k === '기타' ? 2 : k === '개인 용돈' ? 1 : 0; }; return w(a) !== w(b) ? w(a) - w(b) : (est[b] || 0) - (est[a] || 0); });   // 아래쪽 순서: … · 개인 용돈 · 기타
   var pct = total ? Math.round(actTotal / total * 100) : 0;
-  return '<div class="card"><b style="white-space:nowrap">📊 예상 대비 쓴 돈</b><div class="small muted">일행 전체 · 관리자만 보여요</div>' +   // 2026-11-25 사용자: 제목 줄바꿈 없게
+  return '<div class="card"><b style="white-space:nowrap">📊 여행 예상경비 대비 쓴 돈</b><div class="small muted">여행 중·뒤 경비 (계약금 등 여행 전은 빼요) · 관리자만 보여요</div>' +   // 2026-11-25 사용자: 제목 줄바꿈 없게
       // 2026-11-25 사용자: 쓴 돈 원·엔을 오른쪽 정렬로 함께, %는 막대 옆으로
       '<div class="row between" style="margin-top:6px;align-items:flex-end"><span><span class="small muted">예상</span><br><b>' + won(total) + '</b><br><span class="est-thb">' + baht(Math.round(total / R)) + '</span></span>' +
         '<span style="text-align:right"><span class="small muted">쓴 돈</span><br><b>' + won(actTotal) + '</b><br><span class="est-thb">' + baht(Math.round(actTotal / R)) + '</span></span></div>' +
@@ -4688,8 +4699,55 @@ function viewEstimate(c) {
         var e = estDay[d] || 0, a = actDay[d] || 0;
         return '<div class="est-day"><span>' + md(d) + '(' + wd(d) + ')</span><span>' + wb(a, e && a > e ? 'est-over' : '') + '</span><span>' + wb(e) + '</span></div>';
       }).join('') +
-      '<div class="est-day est-dt"><span>합계</span><span>' + wb(actTotal) + '</span><span>' + wb(total) + '</span></div>' +
-      '<p class="small muted" style="margin:6px 0 0">예상 금액은 구글 시트 「예상」 탭에서 고쳐요 (일행 전체 금액, 1인이면 ×인원)</p></div>';
+      (function () { var post = 0; Object.keys(actDay).forEach(function (d) { if (ds.indexOf(d) < 0) post += actDay[d]; }); return post ? '<div class="est-day"><span>🏠 여행 뒤</span><span>' + wb(post) + '</span><span>' + wb(0) + '</span></div>' : ''; })() +   // 여행 뒤에 쓴 돈도 줄로 (합계와 맞게, 2026-12-01)
+      '<div class="est-day est-dt"><span>합계</span><span>' + wb(actTotal) + '</span><span>' + wb(total) + '</span></div></div>' +
+    /* 📝 예상 항목: 눌러서 고치기, ＋ 예상 적기 (2026-12-01 사용자: 앱 안에서 바로) */
+    '<div class="card"><b>📝 예상 항목</b> <span class="small muted">' + rows.length + '개 · 눌러서 고치기</span>' +
+      rows.map(function (r) {
+        var mul = (r.cur === 'JPY' ? R : 1) * (r.basis === '1인' ? (Number(S.D.settings.people_count) || 1) : 1), w = 0;
+        ds.forEach(function (d) { w += estNum(r[dk(d)]) * mul; });
+        return '<button type="button" class="mrow mrow-btn" data-est="' + esc(r.id) + '"><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + (icon[r.category] || '⭐') + ' ' + esc(r.item) + '</b><span class="bal">' + won(w) + ' <span class="muted">›</span></span></div>' +
+          '<div class="small muted">' + esc(r.category || '기타') + ' · ' + (r.pay === '통장' ? '🏦 통장' : r.pay === '개인' ? '👤 각자' : '💰 공금') + ' · ' + (r.cur === 'KRW' ? '원' : '엔') + (r.basis === '1인' ? ' · 1인 × ' + (S.D.settings.people_count || 1) + '명' : '') + (r.where ? ' · ' + esc(r.where) : '') + '</div></div></button>';
+      }).join('') +
+      (S.me.isAdmin ? '<button class="btn pri big-btn" data-act="est-add" style="margin-top:8px">＋ 예상 적기</button>' : '') + '</div>';
+}
+/* 📊 예상 적기·고치기 창 (2026-12-01): 무엇·어디서·엔/원·전체/1인·누가 내나·분류·날짜별 금액·메모 */
+function estimateForm(r) {
+  var ed = !!r; r = r || { cur: 'JPY', basis: '전체', pay: '공금', category: '식사' };
+  var ds = dates(), dk = function (d) { return 'd' + d.slice(5).replace('-', ''); };
+  var st = { cur: r.cur === 'KRW' ? 'KRW' : 'JPY', basis: r.basis === '1인' ? '1인' : '전체', pay: r.pay || '공금', cat: r.category || '기타' };
+  var pick = function (id, list, cur) { return '<div class="grid' + list.length + '" id="' + id + '">' + list.map(function (x) { return '<button type="button" class="pick' + (x[0] === cur ? ' on' : '') + '" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>'; };
+  var html = '<h3>' + (ed ? '✏️ 예상 고치기' : '＋ 예상 적기') + '</h3>' +
+    '<label class="lb">무엇에</label><input class="inp" id="e-item" placeholder="예) 점심 생맥주 1잔 (18명 × 700엔)" value="' + esc(r.item || '') + '">' +
+    '<label class="lb">어디서·누구에게 (선택)</label><input class="inp" id="e-where" placeholder="예) 단체 식당" value="' + esc(r.where || '') + '">' +
+    '<label class="lb">돈 단위</label>' + pick('e-cur', [['JPY', '¥ 엔'], ['KRW', '₩ 원']], st.cur) +
+    '<label class="lb">금액 기준</label>' + pick('e-basis', [['전체', '👥 일행 전체'], ['1인', '👤 1인 (× ' + (S.D.settings.people_count || 1) + '명)']], st.basis) +
+    '<label class="lb">누가 내나</label>' + pick('e-pay', [['공금', '💰 공금'], ['통장', '🏦 통장'], ['개인', '👤 각자']], st.pay) +
+    '<label class="lb">분류 <span class="small muted">(지출 분류와 같아야 서로 비교돼요)</span></label><div class="grid4" id="e-cat">' + CATS.map(function (c) { return '<button type="button" class="pick tile' + (c[0] === st.cat ? ' on' : '') + '" data-v="' + c[0] + '"><span class="ti">' + c[1] + '</span><span>' + c[0] + '</span></button>'; }).join('') + '</div>' +
+    '<label class="lb">날짜별 금액 <span class="small muted" id="e-unit">(' + (st.cur === 'KRW' ? '원' : '엔') + ')</span></label>' +
+    ds.map(function (d) { return '<div class="row" style="gap:8px;margin-bottom:6px"><span style="min-width:5.5em">' + md(d) + '(' + wd(d) + ')</span><input class="inp money e-day" data-k="' + dk(d) + '" inputmode="decimal" style="flex:1" placeholder="0" value="' + (estNum(r[dk(d)]) ? num(estNum(r[dk(d)])) : '') + '"></div>'; }).join('') +
+    '<label class="lb">메모</label><input class="inp" id="e-memo" value="' + esc(r.memo || '') + '">' +
+    '<p class="small" id="e-msg" style="color:var(--bad);min-height:18px"></p>' +
+    '<div class="row between">' + (ed ? '<button class="btn bad" id="e-del">삭제</button>' : '<span></span>') + '<div class="row"><button class="btn" id="e-x">취소</button><button class="btn pri" id="e-ok">저장</button></div></div>';
+  var sh = sheet(html);
+  [['e-cur', 'cur'], ['e-basis', 'basis'], ['e-pay', 'pay'], ['e-cat', 'cat']].forEach(function (g) {
+    els('#' + g[0] + ' .pick', sh).forEach(function (b) { b.onclick = function () { st[g[1]] = b.dataset.v; els('#' + g[0] + ' .pick', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); if (g[1] === 'cur') el('#e-unit', sh).textContent = '(' + (st.cur === 'KRW' ? '원' : '엔') + ')'; }; });
+  });
+  els('.e-day', sh).forEach(function (i) { i.oninput = function () { commaLive(i, true); }; });
+  el('#e-x', sh).onclick = closeSheet;
+  if (ed) el('#e-del', sh).onclick = function () {
+    confirmBox('"' + (r.item || '') + '" 예상을 지울까요?', '삭제').then(function (y) {
+      if (!y) { estimateForm(r); return; }
+      call('deleteEstimate', { id: r.id }).then(function (o) { S.D.estimates = o.estimates; saveCache(); renderMain(); toast('지웠습니다.'); }).catch(function (e) { toast(e.message); });
+    });
+  };
+  el('#e-ok', sh).onclick = function () {
+    var days = {}; els('.e-day', sh).forEach(function (i) { days[i.dataset.k] = i.value.replace(/,/g, ''); });
+    var p = { id: ed ? r.id : undefined, item: el('#e-item', sh).value, where: el('#e-where', sh).value, cur: st.cur, basis: st.basis, pay: st.pay, category: st.cat, days: days, memo: el('#e-memo', sh).value };
+    if (!p.item.trim()) { el('#e-msg', sh).textContent = '무엇에 쓸 돈인지 적어 주세요.'; return; }
+    el('#e-msg', sh).textContent = '저장 중…';
+    call('saveEstimate', p).then(function (o) { S.D.estimates = o.estimates; saveCache(); closeSheet(); renderMain(); toast('저장했습니다.'); }).catch(function (e) { el('#e-msg', sh).textContent = e.message; });
+  };
 }
 
 /* 공금 카드의 사람별 줄: "👛 (이름) ¥(남은 엔) 남음" (지갑을 안 고른 공금이 있으면 따로) */
@@ -4813,8 +4871,11 @@ function viewExpenseList() {
       '<p class="small muted" style="margin:4px 2px 0">지울 항목을 눌러서 고르세요. ' + (S.me.isAdmin ? '' : '내가 적은 지출만 고를 수 있습니다.') + '</p>'
     : '<button class="btn pri big-btn" data-act="exp-add">＋ 지출 적기</button>';
   if (!list.length) return html + '<p class="muted" style="text-align:center;margin:20px 0">아직 적은 지출이 없습니다.</p>';
-  var day = '';
+  var day = '', ph = '', phSum = { pre: 0, mid: 0, post: 0 };
+  list.forEach(function (e) { phSum[phaseOf(e.date)] += expKrwIn(e) ? Number(e.krw) : expThb(e) * settleRate(); });
   list.forEach(function (e) {
+    var p0 = phaseOf(e.date);
+    if (p0 !== ph) { ph = p0; html += '<h3 class="ph-h">' + PHASE_LB[ph] + ' <span class="small muted">' + won(phSum[ph]) + '</span></h3>'; }   // 여행 전·중·뒤 묶음 (2026-11-30)
     if (e.date !== day) { day = e.date; html += '<h4 class="day-h">' + md(day) + ' (' + wd(day) + ')</h4>'; }
     var kindChip = e.kind === '지원' ? '<span class="chip gold">🙏 ' + esc(e.payer) + ' 지원</span>' : e.kind === '일부지원' ? '<span class="chip gold">🙏 ' + baht(e.support_thb) + ' 지원</span>' : '';
     var on = sel && sel.indexOf(e.id) >= 0, dis = sel && !canDelExp(e);
@@ -4839,7 +4900,8 @@ function viewSettle(c) {
       '<div class="eq-row">' +
         '<div class="eq-part"><span class="lab">' + (c.bank ? '공금·통장' : '공금 사용') + '</span><b>' + wonShort((c.common + c.bank) * c.rate) + '</b><span class="small muted">' + (c.bank ? '통장 ' + wonShort(c.bank * c.rate) : bahtInt(c.common)) + '</span></div><span class="eq-op">+</span>' +
         '<div class="eq-part"><span class="lab">회원이 낸<br>공동경비</span><b>' + wonShort(c.personalShared * c.rate) + '</b><span class="small muted">' + bahtInt(c.personalShared) + '</span></div><span class="eq-op">+</span>' +
-        '<div class="eq-part"><span class="lab">지원(쏨)</span><b>' + wonShort(c.supportTotal * c.rate) + '</b><span class="small muted">' + bahtInt(c.supportTotal) + '</span></div></div></div>' +
+        '<div class="eq-part"><span class="lab">지원(쏨)</span><b>' + wonShort(c.supportTotal * c.rate) + '</b><span class="small muted">' + bahtInt(c.supportTotal) + '</span></div></div>' +
+      (c.byPhase.pre || c.byPhase.post ? '<div class="eq-phase">' + ['pre', 'mid', 'post'].filter(function (k) { return c.byPhase[k]; }).map(function (k) { return '<span>' + PHASE_LB[k] + ' <b>' + wonShort(c.byPhase[k] * c.rate) + '</b></span>'; }).join('') + '</div>' : '') + '</div>' +
     '<div class="row between" style="margin:6px 2px 0;flex-wrap:wrap"><span>정산 환율 <b>' + rateTxt(c.rate) + '</b></span>' + (S.me.isAdmin ? '<button class="btn sm" data-act="settle-rate">✏️ 환율 바꾸기</button>' : '') + '</div>' +
     '<p class="small muted">회원끼리 주고받을 돈은 <b>각자 카드·현금으로 낸 공동경비</b>만 계산합니다. 공금으로 낸 돈은 이미 다 같이 낸 돈이라 빠집니다.</p>' + repayCard(c);
 
@@ -4911,9 +4973,9 @@ function viewSettle(c) {
 
   // 항목별 · 날짜별
   html += '<div class="card"><b>📊 어디에 썼나</b>' + Object.keys(c.byCat).sort(function (a, b) { return c.byCat[b] - c.byCat[a]; }).map(function (k) {
-    return '<div class="cat"><span>' + catIcon(k) + ' ' + esc(k) + '</span><div class="bar-bg"><div class="bar-fg" style="width:' + (c.byCat[k] / maxCat * 100) + '%"></div></div><b>' + baht(c.byCat[k]) + '</b></div>';
+    return '<div class="cat"><span>' + catIcon(k) + ' ' + esc(k) + '</span><div class="bar-bg"><div class="bar-fg" style="width:' + (c.byCat[k] / maxCat * 100) + '%"></div></div><b class="cat-amt">' + won(Math.round(c.byCat[k] * c.rate)) + '<small>' + bahtInt(c.byCat[k]) + '</small></b></div>';   // 원화 크게·엔 작게 (2026-11-30 사용자)
   }).join('') +
-  '<div class="small muted" style="margin-top:8px">날짜별: ' + Object.keys(c.byDay).sort().map(function (d) { return md(d) + ' ' + baht(c.byDay[d]); }).join(' · ') + '</div></div>';
+  '<div class="small muted" style="margin-top:8px">날짜별: ' + Object.keys(c.byDay).sort().map(function (d) { return md(d) + ' ' + wonShort(c.byDay[d] * c.rate); }).join(' · ') + '</div></div>';
 
   // 확인 · 출력
   html += '<div class="card"><b>✅ 정산 확인</b><p class="small muted">내용을 확인했으면 눌러 주세요. ' + memberNames().length + '가정 모두 누르면 정산 확정입니다. 이상한 지출은 그 지출을 눌러 메모를 남겨 주세요.</p>' +
@@ -4949,6 +5011,13 @@ function exMoveSheet(mid) {
     });
   };
 }
+/* 🔁 같은 돈 두 번 적기 막기 (2026-11-30 사용자): 회비 통장 지출 ↔ 회비 사용 기록. 원화가 같고(±1원) 날짜가 7일 안이면 같은 돈으로 봄 */
+function bankExpKrw(e) { return Math.round(expKrwIn(e) ? Number(e.krw) : expThb(e) * settleRate()); }
+function bankExps() { return (S.D.expenses || []).filter(function (e) { return e.payer === '통장' && !/회비 통장에서 돌려줌/.test(e.memo || ''); }); }
+function dayGap(a, b) { var x = Date.parse(String(a).slice(0, 10)), y = Date.parse(String(b).slice(0, 10)); return isFinite(x) && isFinite(y) ? Math.abs(x - y) / 864e5 : (String(a) === String(b) ? 0 : 99); }
+function sameMoney(krw1, d1, krw2, d2) { return krw1 > 0 && Math.abs(krw1 - krw2) <= 1 && dayGap(d1, d2) <= 7; }
+function dupForUse(amount, date, useId) { return bankExps().filter(function (e) { return sameMoney(amount, date, bankExpKrw(e), e.date); })[0]; }
+function dupForExp(krw, date) { return (S.D.feeUses || []).filter(function (u) { return sameMoney(krw, date, Number(String(u.amount).replace(/,/g, '')), u.date); })[0]; }
 function feeStats() {
   var s = S.D.settings, names = memberNames();
   var fees = S.D.fees || [], uses = S.D.feeUses || [];
@@ -4956,6 +5025,11 @@ function feeStats() {
   fees.forEach(function (f) { paidBy[f.member] = (paidBy[f.member] || 0) + Number(f.amount || 0); });
   var paidTotal = names.reduce(function (a, n) { return a + paidBy[n]; }, 0);
   exchanges().forEach(function (m) { uses = uses.concat([{ title: '💱 추가 환전 ' + baht(m.thb), date: m.date, by: m.to, memo: m.memo, amount: m.krw, ex: true, mvid: m.id }]); });
+  /* 지출에서 '🏦 회비 통장'으로 낸 돈도 통장에서 뺌 (2026-11-30 사용자). 먼저 갚기로 통장에서 돌려준 지출은 회비 사용에 '정산: 송금'으로 이미 있어서 뺌 */
+  bankExps().forEach(function (e) {
+    var k = bankExpKrw(e), d = dupForExp(k, e.date);
+    uses = uses.concat([{ title: '🧾 ' + (e.title || e.category), date: e.date, by: e.created_by || '', memo: '지출 기록' + (d ? ' · ⚠️ 회비 사용 「' + d.title + '」와 같은 돈 같아요 (두 번 빠짐)' : ''), amount: k, xp: true, eid: e.id }]);
+  });
   var useTotal = uses.reduce(function (a, u) { return a + Number(String(u.amount || 0).replace(/,/g, '')); }, 0);
   var interest = Number(s.fee_interest || 0);
   return { names: names, fees: fees, uses: uses, paidBy: paidBy, paidTotal: paidTotal, useTotal: useTotal, interest: interest, balance: paidTotal + interest - useTotal };
@@ -4968,7 +5042,8 @@ function viewFee() {
   var fv = S.feeView || 'paid', asof = s.fee_asof ? md(s.fee_asof) + ' 기준' : '';
   function box(k, lab, val, sub) { return '<button class="fv' + (fv === k ? ' on' : '') + '" data-fv="' + k + '"><div class="lab">' + lab + '</div><b>' + val + '</b><div class="small muted">' + sub + '</div></button>'; }
   var html = '<div class="sum3">' +
-    box('paid', '총 납부', wonShort(paidTotal), '목표 ' + wonShort(target * names.length)) +
+    /* 회비 칸 = 납입 회비 + 이월금·이자 → 들어온 돈 − 사용 = 통장 잔고가 눈으로 맞게 (2026-11-30 사용자: 총 납부가 작고 사용이 커 보임) */
+    box('paid', '회비', wonShort(paidTotal + interest), '회비 ' + Math.round(paidTotal / 1e4) + '만<br>+ 이월 ' + Math.round(interest / 1e4) + '만') +
     box('use', '사용', wonShort(useTotal), uses.length + '건') +
     box('bank', '통장 잔고', wonShort(balance), asof) + '</div>' +
     '<p class="small muted" style="margin:0 2px 6px;text-align:center">위 칸을 누르면 아래 내용이 바뀌어요</p>';
@@ -4977,9 +5052,19 @@ function viewFee() {
       '<div class="kv" style="color:var(--warn)"><span>다 들어오면 잔고</span><b>' + won(balance + unpaid) + '</b></div>'
     : '<div class="kv" style="color:var(--good)"><span>✅ 모두 완납</span><b></b></div>';
   if (fv === 'paid') {
+    /* 📥 들어온 돈: 회비 + 이월금·이자 (2026-11-30 사용자: 이월·이자도 보여야 함) */
+    var yrs = fees.map(function (f) { return String(f.date).slice(0, 4); }).filter(function (y) { return /^\d{4}$/.test(y); }).sort();
+    var yrLb = yrs.length ? ' <span class="small muted">' + "'" + yrs[0].slice(2) + (yrs[yrs.length - 1] !== yrs[0] ? "~'" + String(yrs[yrs.length - 1]).slice(2) : '') + '</span>' : '';   // 예: '23~'26 (2026-12-01 사용자)
+    html += '<div class="card"><b>📥 회비</b>' +   // 2026-12-01 사용자: '들어온 돈' 대신 '회비'
+      '<div style="margin-top:6px"><div class="kv"><span>👥 납입 회비' + yrLb + '</span><b>' + won(paidTotal) + '</b></div>' +
+      '<div class="kv"><span>📦 이월금·이자 등</span><b>' + won(interest) + '</b></div>' +
+      '<div class="use-tot"><span>회비 합계</span><b>' + won(paidTotal + interest) + '</b></div></div>' +
+      (S.me.isAdmin ? '<button class="btn sm" data-act="fee-bank" style="margin-top:10px">✏️ 통장 잔고로 이월금 맞추기</button>' : '') + '</div>';
+    /* 👥 회원별 납부 현황: 요약만 보이고 접어 둠 (2026-11-30 사용자: 화면이 너무 김) */
     html += '<div class="card"><div class="row between" style="flex-wrap:wrap"><b>👥 회원별 납부 현황</b><span class="small muted" style="white-space:nowrap">1인 목표 ' + won(target) + '</span></div>' +
-      '<div style="margin-top:6px">' + '<div class="kv"><span>총 납부</span><b>' + won(paidTotal) + '</b></div>' + unpaidRows + '</div>';
-    names.forEach(function (n) {
+      '<div style="margin-top:6px">' + '<div class="kv"><span>총 납부</span><b>' + won(paidTotal) + '</b></div>' + unpaidRows + '</div>' +
+      '<button class="btn fold-btn" data-act="fee-fold" style="margin-top:6px">' + (S.feeOpen ? '▲ 회원별 접기' : '▼ 회원별 펼쳐 보기 (' + names.length + '가정)') + '</button>';
+    if (S.feeOpen) names.forEach(function (n) {
       var p = paidBy[n], left = target - p, pct = target ? Math.min(100, p / target * 100) : 0;
       var rows = fees.filter(function (f) { return f.member === n; });
       html += '<div class="fee-m"><div class="row between"><b>' + esc(n) + '</b>' +
@@ -4996,7 +5081,7 @@ function viewFee() {
     html += '<div class="card"><b>📤 회비 사용 내역</b>' +
       '<div class="use-tot"><span>사용 합계</span><b>' + won(useTotal) + '</b></div>' +
       (uses.length ? uses.slice().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); }).map(function (u) {
-        return '<button type="button" class="mrow mrow-btn" data-feeuse="' + esc(u.ex ? 'ex:' + u.mvid : u.id) + '"><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + esc(u.title) + '</b><span class="bal">' + won(u.amount) + ' <span class="muted">›</span></span></div><div class="small muted">' + esc(u.date) + '</div><div class="small muted">' + esc(u.by) + (u.memo ? ' · ' + esc(u.memo) : '') + '</div></div></button>';
+        return '<button type="button" class="mrow mrow-btn" data-feeuse="' + esc(u.ex ? 'ex:' + u.mvid : u.xp ? 'xp:' + u.eid : u.id) + '"><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + esc(u.title) + '</b><span class="bal">' + won(u.amount) + ' <span class="muted">›</span></span></div><div class="small muted">' + esc(u.date) + '</div><div class="small muted">' + esc(u.by) + (u.memo ? ' · ' + esc(u.memo) : '') + '</div></div></button>';
       }).join('') : '<p class="muted small">아직 사용 기록이 없습니다.</p>') +
       (S.me.isAdmin ? '<button class="btn sm" data-act="fee-use" style="margin-top:8px">＋ 사용 기록 (관리자)</button>' : '') + '</div>';
   } else {
@@ -5242,6 +5327,14 @@ function expenseForm(e, preset) {
       support_thb: st.kind === '일부지원' ? parseFloat(el('#x-sup', sh).value.replace(/,/g, '')) : '', participants: st.parts, memo: el('#x-memo', sh).value, receipt_id: st.receipt || '', cash_from: st.payer === '공금' ? (st.from || '') : '',
       rate_mode: st.card ? 'card' : st.rmode !== 'settle' ? st.rmode : '' };
     if (st.payer === '공금' && holders.length && !st.from) { el('#x-msg', sh).textContent = '누구 지갑의 공금에서 냈는지 골라 주세요.'; return; }
+    if (st.payer === '통장' && (isNew || e.payer !== '통장')) {
+      var dk = Math.round(out.input_cur === 'KRW' ? out.krw : out.thb * settleRate()), du = dupForExp(dk, out.date), dsig = dk + '|' + out.date;
+      if (du && st.dupWarned !== dsig) {
+        st.dupWarned = dsig; el('#x-ok', sh).textContent = '그래도 저장';
+        el('#x-msg', sh).innerHTML = '⚠️ 회비 사용에 같은 돈이 이미 있어요: <b>' + esc(du.title) + ' ' + won(Number(String(du.amount).replace(/,/g, ''))) + '</b> (' + esc(du.date) + ')<br>여기서 회비 통장으로 적으면 잔액에서 두 번 빠집니다. 회비 사용 기록을 지우거나, 그래도 저장하세요.';
+        return;
+      }
+    }
     if (st.payer === '공금' && st.from) LS.set('trip_cash_from', st.from);
     el('#x-msg', sh).textContent = '저장 중…';
     call('saveExpense', { expense: out }).then(function (r) {
@@ -6036,6 +6129,7 @@ function feeForm(kind, u) {
   var names = memberNames(), ed = !!u;   // u = 고칠 사용 기록
   u = u || {};
   var html = '<h3>' + (kind === 'use' ? (ed ? '✏️ 회비 사용 고치기' : '＋ 회비 사용 기록') : '＋ 회비 입금 기록') + '</h3>' +
+    (kind === 'use' && !ed ? '<p class="small" style="background:var(--pri-soft);border-radius:10px;padding:8px 10px;margin:0 0 6px">✈️ <b>여행 경비는 지출에 적어 주세요</b> (계약금·잔금·현지 경비·지원금 모두). 회비 통장에서 낸 지출은 잔액에서 저절로 빠져요.<br>여기는 <b>여행과 상관없는 모임 돈</b>(경조사·모임 식사 등)만 적어요. <button type="button" class="btn sm" id="f-toexp" style="margin-top:6px">🧾 지출로 적기</button></p>' : '') +
     (kind === 'use' ? '<label class="lb">어디에</label><input class="inp" id="f-title" placeholder="예) 공항버스" value="' + esc(u.title || '') + '">' +
         '<label class="lb">누가 처리</label><input class="inp" id="f-by" value="' + esc(u.by || S.me.name) + '">'
       : '<label class="lb">누가</label><select class="inp" id="f-member">' + names.map(function (n) { return '<option>' + esc(n) + '</option>'; }).join('') + '</select>') +
@@ -6046,6 +6140,7 @@ function feeForm(kind, u) {
     '<div class="row between">' + (ed ? '<button class="btn bad" id="f-del">삭제</button>' : '<span></span>') + '<div class="row"><button class="btn" id="f-x">취소</button><button class="btn pri" id="f-ok">저장</button></div></div>';
   var sh = sheet(html);
   el('#f-x', sh).onclick = closeSheet;
+  if (el('#f-toexp', sh)) el('#f-toexp', sh).onclick = function () { closeSheet(); expenseForm(null, { payer: '통장' }); };
   var amtIn = el('#f-amt', sh); amtIn.oninput = function () { commaLive(amtIn, false); };
   if (ed) el('#f-del', sh).onclick = function () {
     confirmBox('"' + (u.title || '') + ' ' + won(Number(String(u.amount).replace(/,/g, ''))) + '" 사용 기록을 지울까요?', '삭제').then(function (y) {
@@ -6053,8 +6148,17 @@ function feeForm(kind, u) {
       call('deleteFee', { kind: 'use', id: u.id }).then(function (r) { S.D.fees = r.fees; S.D.feeUses = r.feeUses; saveCache(); renderMain(); toast('지웠습니다.'); }).catch(function (e) { toast(e.message); });
     });
   };
+  var warned = '';
   el('#f-ok', sh).onclick = function () {
     var p = { kind: kind, amount: el('#f-amt', sh).value.replace(/[^\d]/g, ''), date: el('#f-date', sh).value, memo: el('#f-memo', sh).value };
+    if (kind === 'use') {
+      var dx = dupForUse(Number(p.amount), p.date), sig = p.amount + '|' + p.date;
+      if (dx && warned !== sig) {
+        warned = sig; el('#f-ok', sh).textContent = '그래도 저장';
+        el('#f-msg', sh).innerHTML = '⚠️ 지출에 같은 돈이 이미 있어요: <b>🧾 ' + esc(dx.title || dx.category) + ' ' + won(bankExpKrw(dx)) + '</b> (' + esc(dx.date) + ')<br>회비 통장 지출은 잔액에서 저절로 빠져요. 여기에 또 적으면 두 번 빠집니다.';
+        return;
+      }
+    }
     if (ed) p.id = u.id;
     if (kind === 'use') { p.title = el('#f-title', sh).value; p.by = el('#f-by', sh).value; } else p.member = el('#f-member', sh).value;
     call('saveFee', p).then(function (r) { S.D.fees = r.fees; S.D.feeUses = r.feeUses; saveCache(); closeSheet(); renderMain(); toast('저장했습니다.'); }).catch(function (e) { el('#f-msg', sh).textContent = e.message; });
@@ -6618,7 +6722,9 @@ function bindMain() {
       if (a === 'repay') { repayForm(b.dataset.src); return; }
       if (a === 'undo-repay') { undoRepay(); return; }
       if (a === 'tr-fold') { S.trOpen = !S.trOpen; renderMain(); return; }
-      if (a === 'm-fold') { S.mOpen = !S.mOpen; renderMain(); return; }   // 회원별 접기·펼치기
+      if (a === 'm-fold') { S.mOpen = !S.mOpen; renderMain(); return; }
+      if (a === 'fee-fold') { S.feeOpen = !S.feeOpen; renderMain(); return; }
+      if (a === 'est-add') { estimateForm(); return; }   // ＋ 예상 적기   // 회원별 납부 현황 접기·펼치기   // 회원별 접기·펼치기
       if (a === 'mdet') { S.mDet = S.mDet || {}; S.mDet[b.dataset.nm] = !S.mDet[b.dataset.nm]; renderMain(); return; }   // 회원별 계산 내용   // 송금 목록 접기·펼치기
       if (a === 'unlock') { unlockDevice(b.dataset.nm); return; }
       if (a === 'dvphone') { devPhoneTap(b.dataset.nm); return; }
@@ -6742,10 +6848,14 @@ function bindMain() {
       });
     };
   });
+  els('[data-est]', m).forEach(function (b) {   // 예상 항목 눌러서 고치기 (관리자)
+    b.onclick = function () { if (!S.me.isAdmin) return; var r = (S.D.estimates || []).filter(function (x) { return x.id === b.dataset.est; })[0]; if (r) estimateForm(r); };
+  });
   els('[data-feeuse]', m).forEach(function (b) {
     b.onclick = function () {
       var id = b.dataset.feeuse;
-      if (id.indexOf('ex') === 0) { exMoveSheet(id.slice(3)); return; }   // 추가 환전(공금이동) 줄: 알림 대신 다른 줄처럼 자세히 창 (2026-11-23 사용자: 알림 뜻을 모르겠음)
+      if (id.indexOf('ex') === 0) { exMoveSheet(id.slice(3)); return; }
+      if (id.indexOf('xp:') === 0) { var xe = (S.D.expenses || []).filter(function (x) { return x.id === id.slice(3); })[0]; if (xe) expenseForm(xe); return; }   // 회비 통장으로 낸 지출 → 지출 창   // 추가 환전(공금이동) 줄: 알림 대신 다른 줄처럼 자세히 창 (2026-11-23 사용자: 알림 뜻을 모르겠음)
       var u = (S.D.feeUses || []).filter(function (x) { return x.id === id; })[0]; if (!u) return;
       if (S.me.isAdmin) { feeForm('use', u); return; }
       var sh = sheet('<h3>📤 회비 사용</h3><div class="kv"><span>어디에</span><b>' + esc(u.title) + '</b></div><div class="kv"><span>금액</span><b>' + won(Number(String(u.amount).replace(/,/g, ''))) + '</b></div>' +
