@@ -1004,7 +1004,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-44';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-46';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2175,11 +2175,11 @@ function fxChartHtml() {
 function loadFxHist() {
   var s = S.D.settings, from = String(s.currency || 'JPY').toUpperCase(), to = String(s.base_currency || 'KRW').toUpperCase();
   var c = LS.get('trip_fxh', null), useKr = function (pts) {   // 우리나라 값: 맨 끝 날을 지금 환율로
-    var l = pts[pts.length - 1]; S.fx = { rate: l[1], cash: l[2] || 0, date: l[0], src: 'kr' };
+    var l = pts[pts.length - 1]; S.fx = { rate: l[1], cash: l[2] || 0, sell: l[3] || 0, date: l[0], src: 'kr' };
   };
   /* 저장해 둔 값이 있으면 오래됐어도 먼저 바로 보여 주고, 1시간이 지났으면 뒤에서 새로 받아 바꿈
      (2026-11-30 사용자: 요약 탭 환율이 오래 걸림 — 예전엔 1시간 지나면 서버 답이 올 때까지 빈칸) */
-  var okC = c && c.v === 2 && c.key === from + to && c.pts && c.pts.length > 1;
+  var okC = c && c.v === 3 && c.key === from + to && c.pts && c.pts.length > 1;
   if (okC) { S.fxh = c.pts; S.fxSrc = c.src; if (c.src === 'kr') useKr(c.pts); if (Date.now() - c.at < 3600e3) return; }
   if (loadFxHist.busy) return; loadFxHist.busy = 1;
   var start = new Date(Date.now() - 370 * 864e5).toISOString().slice(0, 10), src = 'kr';
@@ -2196,7 +2196,7 @@ function loadFxHist() {
     .then(function (pts) {
       pts = pts.filter(function (p) { return isFinite(p[1]) && p[1] > 0; }); if (pts.length < 2) throw 0;
       S.fxh = pts; S.fxSrc = src; if (src === 'kr') useKr(pts);
-      LS.set('trip_fxh', { v: 2, at: Date.now(), key: from + to, src: src, pts: pts });
+      LS.set('trip_fxh', { v: 3, at: Date.now(), key: from + to, src: src, pts: pts });
     })
     .catch(function () { S.fxh = (c && c.pts) || false; S.fxSrc = c && c.src; })
     .then(function () { loadFxHist.busy = 0; if (S.tab === 'all') rerenderSoft(); });
@@ -2345,9 +2345,12 @@ function wrapHtml() {
   // 경비 요약 (경비를 볼 수 있는 사람만)
   if (canMoney()) {
     var c = calcSettle();
-    if (c.total) h += '<div class="wp-sec"><b>💰 경비 요약</b><div class="wp-money"><div><span>현지 총 지출</span><b>' + baht(c.total) + '</b><span class="small muted">' + won(c.total * c.rate) + '</span></div>' +
-      '<div><span>1인 평균</span><b>' + baht(c.total / names.length) + '</b><span class="small muted">' + won(c.total / names.length * c.rate) + '</span></div>' +
-      '<div><span>공금 사용</span><b>' + baht(c.common) + '</b><span class="small muted">' + won(c.common * c.rate) + '</span></div></div></div>';
+    /* 2026-12-01: 계약금·잔금(여행 전)도 지출에 들어와 '현지 총 지출'과 나눔 · 원화 크게 */
+    var loc = c.byPhase.mid + c.byPhase.post;
+    var manR = function (n) { n = Math.round(n); return Math.abs(n) >= 1e5 ? num(Math.round(n / 1e4)) + '만원' : num(n) + '원'; };   // 좁은 칸: 만원 단위 정수
+    if (c.total) h += '<div class="wp-sec"><b>💰 경비 요약</b><div class="wp-money"><div><span>여행 총 경비</span><b>' + manR(c.total * c.rate) + '</b><span class="small muted">' + (c.byPhase.pre ? '여행 전 ' + manR(c.byPhase.pre * c.rate) + ' 포함' : bahtInt(c.total)) + '</span></div>' +
+      '<div><span>가정당 평균</span><b>' + manR(c.total / names.length * c.rate) + '</b><span class="small muted">' + names.length + '가정</span></div>' +
+      '<div><span>현지 경비</span><b>' + manR(loc * c.rate) + '</b><span class="small muted">' + bahtInt(loc) + '</span></div></div></div>';
   }
   // 날짜별 사진 (⭐ 고른 사진 먼저, 없으면 최근 3장)
   var ph = S.D.photos || [], ds = dates().filter(function (d) { return ph.some(function (p) { return p.date === d; }); });
@@ -2792,7 +2795,7 @@ function shareItemText(id) {
 }
 function shareSettleText() {
   var c = calcSettle();
-  return '🤝 정산 결과 (' + rateTxt(c.rate) + ')\n현지 총 지출 ' + baht(c.total) + ' (' + wonShort(c.total * c.rate) + ')\n\n💸 이렇게 보내면 끝\n' +
+  return '🤝 정산 결과 (' + rateTxt(c.rate) + ')\n총 지출 ' + wonShort(c.total * c.rate) + ['pre', 'mid', 'post'].filter(function (k) { return c.byPhase[k] && c.byPhase[k] !== c.total; }).map(function (k, i) { return (i ? ' · ' : ' (') + PHASE_LB[k].replace(/^\S+ /, '') + ' ' + wonShort(c.byPhase[k] * c.rate); }).join('') + (c.byPhase.pre || c.byPhase.post ? ')' : '') + '\n\n💸 이렇게 보내면 끝\n' +
     (c.transfers.length ? c.transfers.map(function (t) { return t.from + ' → ' + t.to + '  ' + won(t.krw); }).join('\n') : '주고받을 돈이 없어요 👍');
 }
 function shareRoundText(rid) {
@@ -4634,8 +4637,10 @@ function viewMoney() {
       walletLine() + '</div>' +
     '<div class="cbox"><div class="ctop"><span class="lab">🏦 회비 통장</span><b class="big">' + won(fs.balance) + '</b></div>' +
       '<div class="small muted" style="text-align:right">' + esc(S.D.settings.fee_asof || '') + ' 기준' + (c.exThb ? ' + 추가 환전 반영' : '') + '</div>' + bankSplit(fs.balance) + '</div>' +
-    '<div class="cbox ctotal"><div class="ctop"><span class="lab">회비 예상 잔액</span><b class="big">' + won(Math.round(c.cashLeft * c.rate) + fs.balance) + '</b></div>' +
-      '<div class="small muted">통장 ' + won(fs.balance) + ' + 남은 엔 현금 ' + baht(c.cashLeft) + ' × ' + c.rate + '원 = ' + won(Math.round(c.cashLeft * c.rate)) + '</div></div></div>' +
+    /* 남은 엔을 원화로 바꾸면 은행이 '현금 팔 때' 값으로 사 줌 (2026-12-01 사용자: 살 때보다 낮음). 값을 못 받으면 정산 환율 */
+    (function () { c.sellRate = (S.fx && S.fx.sell) || c.rate; c.sellLb = S.fx && S.fx.sell ? '현금 팔 때 ' : '정산 환율 '; return ''; })() +
+    '<div class="cbox ctotal"><div class="ctop"><span class="lab">회비 예상 잔액</span><b class="big">' + won(Math.round(c.cashLeft * c.sellRate) + fs.balance) + '</b></div>' +
+      '<div class="small muted">통장 ' + won(fs.balance) + ' + 남은 엔 현금 ' + baht(c.cashLeft) + ' × ' + c.sellLb + rateTxt(c.sellRate) + ' = ' + won(Math.round(c.cashLeft * c.sellRate)) + '</div></div></div>' +
     '<div class="seg-tabs folder' + (S.me.isAdmin ? ' four' : '') + '">' + [['fee', '🏦 회비'], ['list', S.me.isAdmin ? '🧾 지출' : '🧾 지출 기록']].concat(S.me.isAdmin ? [['est', '📊 예상경비']] : []).concat([['settle', '🤝 정산']]).map(function (t) {
       return '<button class="' + (sub === t[0] ? 'on' : '') + '" data-mtab="' + t[0] + '">' + t[1] + '</button>';
     }).join('') + '</div><div class="folder-body">';
@@ -4707,11 +4712,12 @@ function viewEstimate(c) {
         var mul = (r.cur === 'JPY' ? R : 1) * (r.basis === '1인' ? (Number(S.D.settings.people_count) || 1) : 1), w = 0;
         ds.forEach(function (d) { w += estNum(r[dk(d)]) * mul; });
         return '<button type="button" class="mrow mrow-btn" data-est="' + esc(r.id) + '"><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:10px"><b>' + (icon[r.category] || '⭐') + ' ' + esc(r.item) + '</b><span class="bal">' + won(w) + ' <span class="muted">›</span></span></div>' +
-          '<div class="small muted">' + esc(r.category || '기타') + ' · ' + (r.pay === '통장' ? '🏦 통장' : r.pay === '개인' ? '👤 각자' : '💰 공금') + ' · ' + (r.cur === 'KRW' ? '원' : '엔') + (r.basis === '1인' ? ' · 1인 × ' + (S.D.settings.people_count || 1) + '명' : '') + (r.where ? ' · ' + esc(r.where) : '') + '</div></div></button>';
+          '<div class="small muted">' + esc(r.category || '기타') + ' · ' + (r.pay === '통장' ? '🏦 통장' : r.pay === '개인' ? '👤 각자' : '💰 공금') + ' · ' + (r.cur === 'KRW' ? '원' : '엔') + (r.basis === '1인' ? ' · 한 사람 × ' + (S.D.settings.people_count || 1) + '명' : '') + (r.where ? ' · ' + esc(r.where) : '') + '</div></div></button>';
       }).join('') +
       (S.me.isAdmin ? '<button class="btn pri big-btn" data-act="est-add" style="margin-top:8px">＋ 예상 적기</button>' : '') + '</div>';
 }
 /* 📊 예상 적기·고치기 창 (2026-12-01): 무엇·어디서·엔/원·전체/1인·누가 내나·분류·날짜별 금액·메모 */
+function basisHelp(b) { var n = S.D.settings.people_count || 1; return b === '1인' ? '👤 한 사람 몫을 적으면 앱이 ' + n + '명을 곱해 계산해요 (예: 700엔 → ' + num(700 * n) + '엔)' : '👥 일행 ' + n + '명 모두의 금액을 그대로 적어요'; }
 function estimateForm(r) {
   var ed = !!r; r = r || { cur: 'JPY', basis: '전체', pay: '공금', category: '식사' };
   var ds = dates(), dk = function (d) { return 'd' + d.slice(5).replace('-', ''); };
@@ -4721,7 +4727,8 @@ function estimateForm(r) {
     '<label class="lb">무엇에</label><input class="inp" id="e-item" placeholder="예) 점심 생맥주 1잔 (18명 × 700엔)" value="' + esc(r.item || '') + '">' +
     '<label class="lb">어디서·누구에게 (선택)</label><input class="inp" id="e-where" placeholder="예) 단체 식당" value="' + esc(r.where || '') + '">' +
     '<label class="lb">돈 단위</label>' + pick('e-cur', [['JPY', '¥ 엔'], ['KRW', '₩ 원']], st.cur) +
-    '<label class="lb">금액 기준</label>' + pick('e-basis', [['전체', '👥 일행 전체'], ['1인', '👤 1인 (× ' + (S.D.settings.people_count || 1) + '명)']], st.basis) +
+    '<label class="lb">금액 기준</label>' + pick('e-basis', [['전체', '👥 전체 금액'], ['1인', '👤 1인당 금액']], st.basis) +
+    '<p class="small muted" id="e-basis-h" style="margin:4px 2px 0">' + basisHelp(st.basis) + '</p>' +
     '<label class="lb">누가 내나</label>' + pick('e-pay', [['공금', '💰 공금'], ['통장', '🏦 통장'], ['개인', '👤 각자']], st.pay) +
     '<label class="lb">분류 <span class="small muted">(지출 분류와 같아야 서로 비교돼요)</span></label><div class="grid4" id="e-cat">' + CATS.map(function (c) { return '<button type="button" class="pick tile' + (c[0] === st.cat ? ' on' : '') + '" data-v="' + c[0] + '"><span class="ti">' + c[1] + '</span><span>' + c[0] + '</span></button>'; }).join('') + '</div>' +
     '<label class="lb">날짜별 금액 <span class="small muted" id="e-unit">(' + (st.cur === 'KRW' ? '원' : '엔') + ')</span></label>' +
@@ -4731,7 +4738,7 @@ function estimateForm(r) {
     '<div class="row between">' + (ed ? '<button class="btn bad" id="e-del">삭제</button>' : '<span></span>') + '<div class="row"><button class="btn" id="e-x">취소</button><button class="btn pri" id="e-ok">저장</button></div></div>';
   var sh = sheet(html);
   [['e-cur', 'cur'], ['e-basis', 'basis'], ['e-pay', 'pay'], ['e-cat', 'cat']].forEach(function (g) {
-    els('#' + g[0] + ' .pick', sh).forEach(function (b) { b.onclick = function () { st[g[1]] = b.dataset.v; els('#' + g[0] + ' .pick', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); if (g[1] === 'cur') el('#e-unit', sh).textContent = '(' + (st.cur === 'KRW' ? '원' : '엔') + ')'; }; });
+    els('#' + g[0] + ' .pick', sh).forEach(function (b) { b.onclick = function () { st[g[1]] = b.dataset.v; els('#' + g[0] + ' .pick', sh).forEach(function (x) { x.classList.toggle('on', x === b); }); if (g[1] === 'cur') el('#e-unit', sh).textContent = '(' + (st.cur === 'KRW' ? '원' : '엔') + ')'; if (g[1] === 'basis') el('#e-basis-h', sh).textContent = basisHelp(st.basis); }; });
   });
   els('.e-day', sh).forEach(function (i) { i.oninput = function () { commaLive(i, true); }; });
   el('#e-x', sh).onclick = closeSheet;
@@ -6214,8 +6221,12 @@ function reportTables() {
   var mark = function (k, amt) { return settleOn(k, '', String(amt)) ? '✓' : ''; };
   var T = [];
   T.push({ id: 'sum', title: '요약', head: ['구분', '엔', '원'], rows: [
-    ['현지 총 지출', c.total, R(c.total)],
+    ['총 지출', c.total, R(c.total)],
+    ['  ✈️ 여행 전', c.byPhase.pre, R(c.byPhase.pre)],
+    ['  🗾 여행 중', c.byPhase.mid, R(c.byPhase.mid)],
+    ['  🏠 여행 뒤', c.byPhase.post, R(c.byPhase.post)],
     ['  공금으로 낸 돈', c.common, R(c.common)],
+    ['  회비 통장으로 낸 돈', c.bank, R(c.bank)],
     ['  개인이 낸 공동경비 (정산 대상)', c.personalShared, R(c.personalShared)],
     ['  지원 (정산에서 빠짐)', c.supportTotal, R(c.supportTotal)],
     ['공금 처음', c.cash0, R(c.cash0)],
@@ -6722,9 +6733,9 @@ function bindMain() {
       if (a === 'repay') { repayForm(b.dataset.src); return; }
       if (a === 'undo-repay') { undoRepay(); return; }
       if (a === 'tr-fold') { S.trOpen = !S.trOpen; renderMain(); return; }
-      if (a === 'm-fold') { S.mOpen = !S.mOpen; renderMain(); return; }
-      if (a === 'fee-fold') { S.feeOpen = !S.feeOpen; renderMain(); return; }
-      if (a === 'est-add') { estimateForm(); return; }   // ＋ 예상 적기   // 회원별 납부 현황 접기·펼치기   // 회원별 접기·펼치기
+      if (a === 'm-fold') { S.mOpen = !S.mOpen; renderMain(); return; }   // 회원별 접기·펼치기
+      if (a === 'fee-fold') { S.feeOpen = !S.feeOpen; renderMain(); return; }   // 회원별 납부 현황 접기·펼치기
+      if (a === 'est-add') { estimateForm(); return; }   // ＋ 예상 적기
       if (a === 'mdet') { S.mDet = S.mDet || {}; S.mDet[b.dataset.nm] = !S.mDet[b.dataset.nm]; renderMain(); return; }   // 회원별 계산 내용   // 송금 목록 접기·펼치기
       if (a === 'unlock') { unlockDevice(b.dataset.nm); return; }
       if (a === 'dvphone') { devPhoneTap(b.dataset.nm); return; }
@@ -6854,8 +6865,8 @@ function bindMain() {
   els('[data-feeuse]', m).forEach(function (b) {
     b.onclick = function () {
       var id = b.dataset.feeuse;
-      if (id.indexOf('ex') === 0) { exMoveSheet(id.slice(3)); return; }
-      if (id.indexOf('xp:') === 0) { var xe = (S.D.expenses || []).filter(function (x) { return x.id === id.slice(3); })[0]; if (xe) expenseForm(xe); return; }   // 회비 통장으로 낸 지출 → 지출 창   // 추가 환전(공금이동) 줄: 알림 대신 다른 줄처럼 자세히 창 (2026-11-23 사용자: 알림 뜻을 모르겠음)
+      if (id.indexOf('ex') === 0) { exMoveSheet(id.slice(3)); return; }   // 추가 환전(공금이동) 줄: 자세히 창
+      if (id.indexOf('xp:') === 0) { var xe = (S.D.expenses || []).filter(function (x) { return x.id === id.slice(3); })[0]; if (xe) expenseForm(xe); return; }   // 회비 통장으로 낸 지출 → 지출 창
       var u = (S.D.feeUses || []).filter(function (x) { return x.id === id; })[0]; if (!u) return;
       if (S.me.isAdmin) { feeForm('use', u); return; }
       var sh = sheet('<h3>📤 회비 사용</h3><div class="kv"><span>어디에</span><b>' + esc(u.title) + '</b></div><div class="kv"><span>금액</span><b>' + won(Number(String(u.amount).replace(/,/g, ''))) + '</b></div>' +
