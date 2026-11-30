@@ -990,7 +990,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-25';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-26';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4789,7 +4789,8 @@ function viewExpenseList() {
     html += '<div class="exp' + (on ? ' sel' : '') + (dis ? ' dis' : '') + '" data-exp="' + esc(e.id) + '">' + (sel ? '<div class="ck">' + (on ? '✅' : dis ? '🔒' : '⬜') + '</div>' : '') + '<div class="ic">' + catIcon(e.category) + '</div>' +
       '<div class="body"><div class="ttl">' + esc(e.title || e.category) + (e.receipt_id ? ' 🧾' : '') + '</div>' +
       '<div class="small muted">' + (e.payer === '공금' ? '💰 공금' + (e.cash_from ? '(' + esc(e.cash_from) + ')' : '') : e.payer === '통장' ? '🏦 회비 통장' : '👤 ' + esc(e.payer)) + ' · ' + (e.kind === '지원' ? '정산 제외' : partsOf(e).length + '명') + '</div>' + kindChip + '</div>' +
-      '<div class="amt"><b>' + baht(e.thb) + '</b><div class="small muted">' + won(e.krw || e.thb * settleRate()) + '</div></div></div>';
+      /* 모두 원화를 크게, 엔화는 작게 (2026-11-30 사용자: 정산·장부·카드값 모두 원화. 회비 통장 지출은 엔화 줄 없음 — 원화로 나간 돈) */
+      '<div class="amt"><b>' + won(e.krw || e.thb * settleRate()) + '</b>' + (e.payer === '통장' ? '' : '<div class="small muted">' + baht(e.thb) + '</div>') + '</div></div>';
   });
   return html;
 }
@@ -5006,7 +5007,8 @@ function expenseForm(e, preset) {
   }
   var html =
     '<h3>' + (isNew ? '＋ 지출 적기' : (canEdit ? '✏️ 지출 고치기' : '🧾 지출')) + '</h3>' +
-    '<div class="row" style="margin-bottom:8px"><label class="lb" style="margin:0;white-space:nowrap">📅 날짜</label><select class="inp" id="x-date" style="flex:1">' + ds.map(function (d) { return '<option value="' + d + '"' + (d === e.date ? ' selected' : '') + '>' + dLb(d) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="row" style="margin-bottom:8px"><label class="lb" style="margin:0;white-space:nowrap">📅 날짜</label><select class="inp" id="x-date" style="flex:1">' + ds.map(function (d) { return '<option value="' + d + '"' + (d === e.date ? ' selected' : '') + '>' + dLb(d) + '</option>'; }).join('') + '<option value="__pick">📅 다른 날짜 고르기…</option></select>' +
+      '<input type="date" id="x-date-pick" tabindex="-1" aria-hidden="true" style="position:absolute;opacity:0;width:1px;height:1px;pointer-events:none"></div>' +
     '<div class="rc-box"><div class="row wrap-row"><label class="btn pri sm">영수증 찍기<input type="file" accept="image/*" capture="environment" id="x-cam" hidden></label>' +
       '<label class="btn sm">갤러리<input type="file" accept="image/*" id="x-pic" hidden></label></div>' +
       '<div class="rc-row"><div id="x-rimg"></div><span class="small" id="x-rst">' + (st.receipt ? '영수증 있음' : '영수증을 찍으면 금액을 자동으로 채워 드려요') + '</span></div></div>' +
@@ -5031,6 +5033,26 @@ function expenseForm(e, preset) {
     '<div class="row between">' + (!isNew && canEdit ? '<button class="btn bad" id="x-del">삭제</button>' : '<span></span>') +
     '<div class="row"><button class="btn" id="x-x">' + (canEdit ? '취소' : '닫기') + '</button>' + (canEdit ? '<button class="btn pri" id="x-ok">저장</button>' : '') + '</div></div>';
   var sh = sheet(html);
+  /* 📅 다른 날짜 고르기: 폰 달력으로 아무 날짜나 (2026-11-30 사용자: 실제로 돈이 나간 날로 적고 싶음) */
+  (function () {
+    var sel = el('#x-date', sh), pk = el('#x-date-pick', sh), last = sel.value;
+    function addDate(d) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { sel.value = last; return; }
+      if (!els('option', sel).some(function (o) { return o.value === d; })) {
+        var o = document.createElement('option'); o.value = d; o.textContent = dLb(d);
+        var after = els('option', sel).filter(function (x) { return x.value !== '__pick' && x.value > d; })[0];
+        sel.insertBefore(o, after || sel.querySelector('option[value="__pick"]'));
+      }
+      sel.value = last = d;
+    }
+    sel.addEventListener('change', function () {
+      if (sel.value !== '__pick') { last = sel.value; return; }
+      sel.value = last; pk.value = last;
+      try { if (pk.showPicker) { pk.showPicker(); return; } } catch (er) {}
+      var t = prompt('날짜를 적어 주세요 (예: ' + last + ')', last); if (t) addDate(t.trim());   // 달력을 못 띄우는 브라우저
+    });
+    pk.addEventListener('change', function () { addDate(pk.value); });
+  })();
   var tIn = el('#x-thb', sh), kIn = el('#x-krw', sh);
   if (tIn.value) tIn.value = numDec(tIn.value);
   function setCur(c) {
