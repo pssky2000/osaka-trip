@@ -1009,7 +1009,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-50';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-51';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4901,7 +4901,7 @@ function viewExpenseList() {
       '<div class="body"><div class="ttl">' + esc(e.title || e.category) + (e.receipt_id ? ' 🧾' : '') + '</div>' +
       '<div class="small muted">' + (e.payer === '공금' ? '💰 공금' + (e.cash_from ? '(' + esc(e.cash_from) + ')' : '') : e.payer === '통장' ? '🏦 회비 통장' : '👤 ' + esc(e.payer)) + ' · ' + (e.kind === '지원' ? '정산 제외' : partsOf(e).length + '명') + '</div>' + kindChip + '</div>' +
       /* 모두 원화를 크게, 엔화는 작게 (2026-11-30 사용자: 정산·장부·카드값 모두 원화. 회비 통장 지출은 엔화 줄 없음 — 원화로 나간 돈) */
-      '<div class="amt"><b>' + won(expKrwIn(e) ? Number(e.krw) : expThb(e) * settleRate()) + '</b>'   /* 정산에 들어가는 원화와 같게 (2026-11-30) */ + (e.payer === '통장' ? '' : '<div class="small muted">' + baht(e.thb) + '</div>') + '</div></div>';
+      '<div class="amt"><b>' + won(expKrwIn(e) ? Number(e.krw) : expThb(e) * settleRate()) + '</b>'   /* 정산에 들어가는 원화와 같게 (2026-11-30) */ + (e.payer === '통장' && e.input_cur === 'KRW' && !e.rate_mode ? '' : '<div class="small muted">' + baht(e.thb) + '</div>') + '</div></div>';   // 통장 지출도 엔으로 낸 것(카드·환율 고른 것)은 엔 작게, 원화로만 낸 것(지원금·하나투어)은 원화만 (2026-12-01 사용자)
   });
   return html;
 }
