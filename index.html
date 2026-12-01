@@ -738,7 +738,7 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .wp-t{font-size:calc(21px*var(--fs));font-weight:900}
 .wp-s{font-size:calc(13px*var(--fs));color:var(--sub);margin-top:2px}
 .wp-win{margin:0 0 12px}
-.wp-sec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card)}
+.wp-sec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:color-mix(in srgb,var(--ink) 5%,var(--card))}
 .wp-tbl{margin-top:6px;width:100%;table-layout:fixed}
 .wp-tbl th,.wp-tbl td{padding:5px 1px;font-size:calc(13px*var(--fs));text-align:center;white-space:nowrap;overflow:hidden}
 .wp-tbl th:nth-child(1),.wp-tbl td:nth-child(1){width:1.6em}
@@ -752,7 +752,8 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .wp-thx>div{flex:1;min-width:0}
 .wp-amt{color:var(--good);white-space:nowrap}
 .wp-money{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
-.wp-money>div{display:flex;flex-direction:column;background:var(--bg);border-radius:10px;padding:8px 2px}
+.wp-money>div{display:flex;flex-direction:column;background:color-mix(in srgb,var(--pri) 13%,var(--card));border:1px solid color-mix(in srgb,var(--pri) 30%,transparent);border-radius:10px;padding:8px 2px}   /* 칸 색을 남색 쪽으로 (2026-12-01 사용자: 바깥과 구분 안 됨) */
+.wp-money.wp-total>div{background:color-mix(in srgb,var(--pri) 24%,var(--card));border:2px solid color-mix(in srgb,var(--pri) 60%,transparent)}
 .wp-money span:first-child{font-size:calc(12px*var(--fs));color:var(--sub)}
 .wp-split{align-items:center}
 .wp-op{font-weight:900;font-size:calc(18px*var(--fs));color:var(--pri);padding:0 2px}
@@ -760,7 +761,9 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .wp-day{margin:10px 0 4px;font-weight:700;font-size:calc(14px*var(--fs))}
 .wp-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .wp-ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg)}
+.wp-ph{cursor:pointer;padding:0;border:0;font:inherit;width:100%}
 .wp-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.wp-btns .btn{white-space:nowrap;padding:10px 4px;min-width:0;flex:1 1 0 !important;overflow:hidden;text-overflow:ellipsis}
 .wp-ph .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sub)}
 .wp-end{text-align:center;margin:14px 0 6px;font-size:calc(15px*var(--fs));line-height:1.6}
 .ro-bar{margin-top:6px;padding:6px 10px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:calc(13px*var(--fs))}
@@ -1006,7 +1009,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-48';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-50';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2319,7 +2322,7 @@ function wrapHtml() {
   var golf = golfOn() && st.rs.length;   // 골프가 꺼져 있으면 순위·우승·내기 숨김 (2026-12-01 사용자: 빈 순위표)
   var lead = golf && st.rows[0] && st.rows[0].cnt ? st.rows[0] : null;
   var h = '<div class="wrap-page" id="wrap-page">' +
-    '<div class="wp-head"><div class="wp-t">' + esc(s.trip_title) + '</div><div class="wp-s">' + esc(s.start_date.replace(/-/g, '.')) + ' ~ ' + esc(s.end_date.slice(5).replace('-', '.')) + ' · ' + names.map(esc).join(' · ') + '</div></div>';
+    '<div class="wp-head"><div class="wp-t">' + esc(s.trip_title) + '</div><div class="wp-s">' + esc(s.start_date.replace(/-/g, '.')) + ' ~ ' + esc(s.end_date.slice(5).replace('-', '.')) + (Number(s.people_count) ? ' · ' + Number(s.people_count) + '명' : '') + '</div></div>';   // 이름 줄 뺌 (2026-12-01 사용자)
   // 우승
   if (lead) h += '<div class="winner wp-win"><div>' + (st.allDone ? '🏆 최종 우승' : '🏌️ 지금 1위 (' + lead.cnt + '/' + st.rs.length + '라운드)') + '</div><div class="nm">' + esc(lead.n) + '</div><div>' + lead.cnt + '라운드 합계 ' + lead.sum + '타 · 평균 ' + lead.avg.toFixed(1) + ' · 베스트 ' + lead.best + '</div></div>';
   // 순위표
@@ -2353,7 +2356,7 @@ function wrapHtml() {
     var manR = function (n) { n = Math.round(n); return Math.abs(n) >= 1e5 ? num(Math.round(n / 1e4)) + '만원' : num(n) + '원'; };   // 좁은 칸: 만원 단위 정수
     /* 여행 총 경비 = 여행 전 + 현지 경비 (2026-12-01 사용자: 현지 경비는 총 경비 안에 들어가야) */
     if (c.total) h += '<div class="wp-sec"><b>💰 경비 요약</b>' +
-      '<div class="wp-money" style="grid-template-columns:1fr"><div><span>여행 총 경비</span><b>' + manR(c.total * c.rate) + '</b><span class="small muted">가정당 평균 ' + manR(c.total / names.length * c.rate) + ' (' + names.length + '가정)</span></div></div>' +
+      '<div class="wp-money wp-total" style="grid-template-columns:1fr"><div><span>여행 총 경비</span><b>' + manR(c.total * c.rate) + '</b><span class="small muted">' + (Number(s.people_count) ? '1인당 평균 ' + manR(c.total / Number(s.people_count) * c.rate) + ' (' + Number(s.people_count) + '명)' : '가정당 평균 ' + manR(c.total / names.length * c.rate) + ' (' + names.length + '가정)') + '</span></div></div>' +   // 1인당 (2026-12-01 사용자)
       (c.byPhase.pre ? '<div class="wp-money wp-split" style="grid-template-columns:1fr auto 1fr"><div><span>✈️ 여행 전</span><b>' + manR(c.byPhase.pre * c.rate) + '</b><span class="small muted">계약금·잔금 등</span></div><span class="wp-op">+</span>' +
         '<div><span>🗾 현지 경비</span><b>' + manR(loc * c.rate) + '</b><span class="small muted">' + bahtInt(loc) + '</span></div></div>' : '') + '</div>';
   }
@@ -2361,8 +2364,8 @@ function wrapHtml() {
   var ph = S.D.photos || [], ds = dates().filter(function (d) { return ph.some(function (p) { return p.date === d; }); });
   if (ds.length) h += '<div class="wp-sec"><b>📸 날짜별 사진</b>' + ds.map(function (d) {
     var list = ph.filter(function (p) { return p.date === d; }).sort(function (a, b) { return (String(b.star) === 'TRUE' || b.star === true) - (String(a.star) === 'TRUE' || a.star === true) || (a.at < b.at ? 1 : -1); }).slice(0, 3);
-    return '<div class="wp-day">' + md(d) + '(' + wd(d) + ') ' + esc(dayLabel(d)) + '</div><div class="wp-photos">' + list.map(function (p) { return '<div class="wp-ph"><img alt="" data-pimg="' + esc(p.id) + '"><span class="ld">…</span></div>'; }).join('') + '</div>';
-  }).join('') + '</div>';
+    return '<div class="wp-day">' + md(d) + '(' + wd(d) + ') ' + esc(dayLabel(d)) + '</div><div class="wp-photos">' + list.map(function (p) { return '<button class="wp-ph" data-wpph="' + esc(p.id) + '"><img alt="" data-pimg="' + esc(p.id) + '"><span class="ld">…</span></button>'; }).join('') + '</div>';
+  }).join('') + '<div class="wp-btns row" style="gap:8px;margin-top:10px"><button class="btn" data-wppick style="flex:1">👆 선택 저장</button><button class="btn pri" data-wpsaveall style="flex:1">📥 전체 저장 (' + ph.length + '장)</button></div></div>';   // 바로 보이게 (2026-12-01 사용자). 이미지로 보낼 땐 빠짐   // 누르면 크게 · 모아 보기에서 골라/모두 저장 (2026-12-01 사용자)
   h += '<div class="wp-end">덕분에 즐겁게 잘 다녀왔습니다 🙏<br><b>' + esc(s.trip_title) + '</b></div></div>';
   return h;
 }
@@ -2371,12 +2374,15 @@ function wrapOpen() {
     '<p class="small" id="wp-msg" style="min-height:18px;margin-top:8px"></p>' +
     '<div class="row between"><button class="btn pri" id="wp-img">📤 이미지로 보내기</button><button class="btn" id="wp-x">닫기</button></div>');
   bindPhotos(sh);
+  els('[data-wpph]', sh).forEach(function (b) { b.onclick = function () { nextSheetRet = function () { wrapOpen(); }; openPhoto('*', b.dataset.wpph); }; });   // 크게 보기를 닫으면 마무리로 돌아옴
+  var wk = el('[data-wppick]', sh); if (wk) wk.onclick = function () { phBy = ''; pallSel = {}; nextSheetRet = function () { wrapOpen(); }; openGallery(); toast('사진을 누르거나, 옆으로 쓱 밀어 여러 장 고르세요.', null, 3000); };
+  var wv = el('[data-wpsaveall]', sh); if (wv) wv.onclick = function () { nextSheetRet = function () { wrapOpen(); }; savePhotosAll(); };   // 확인 창을 닫으면 마무리로 돌아옴
   el('#wp-x', sh).onclick = closeSheet;
   el('#wp-img', sh).onclick = function () {
     var btn = this, msg = el('#wp-msg', sh); btn.disabled = true; msg.textContent = '그림으로 만드는 중… (사진이 많으면 몇 초 걸려요)';
     Promise.resolve().then(function () {
       var node = el('#wrap-page', sh), bg = getComputedStyle(el('.sheet') || document.body).backgroundColor;
-      return snap(node, { backgroundColor: bg, scale: 2 });
+      return snap(node, { backgroundColor: bg, scale: 2, ignoreElements: function (n) { return !!(n.classList && n.classList.contains('wp-btns')); } });
     }).then(function (cv) {
       return new Promise(function (ok) { cv.toBlob(ok, 'image/png'); });
     }).then(function (blob) {
@@ -5913,7 +5919,7 @@ function uploadPhotos(date, files, opt) {
 /* 크게 보기: 좌우로 넘기기(◀ ▶·밀기), 설명 고치기, 지우기(올린 사람·관리자) */
 /* ═════════ 📸 사진 모아 보기 (2026-11-21 사용자 요청) ═════════
    요약 탭 카드 · 일정/스코어 사진 칸의 [전체 사진 ›]에서 엶. 날짜별로 묶어 처음 날부터, 찍은 사람별 골라 보기(phBy 같이 씀),
-   누르면 크게(날짜를 넘어 이어서 넘김), [☑️ 골라서 저장]으로 여러 장 폰에 저장 */
+   누르면 크게(날짜를 넘어 이어서 넘김), [👆 선택 저장]으로 여러 장 폰에 저장 */
 function photosAllShown() {
   return (S.D.photos || []).filter(function (p) { return !phBy || p.by === phBy; })
     .sort(function (a, b) { return (a.date + photoTime(a)).localeCompare(b.date + photoTime(b)); });
@@ -5923,7 +5929,7 @@ function photosCard() {
   return '<button class="card pall-card" data-pall-open><div class="row between"><b>📸 사진 ' + n + '장 · 모아 보기</b><span class="muted small">›</span></div>' +
     '<div class="small muted" style="margin-top:2px">날짜별로 · 찍은 사람별로 · 크게 넘겨 보기</div></button>';
 }
-var pallSel = null;
+var pallSel = null, pDrag = null, pDragEnd = 0;
 function openGallery() {
   var sh = sheet('<div id="pall"></div>', null, false);
   sh.classList.add('pall');
@@ -5934,9 +5940,9 @@ function openGallery() {
     el('#pall', sh).innerHTML =
       '<div class="row between" style="align-items:center"><h3 style="margin:0">📸 사진 모아 보기 <span class="muted small">' + every.length + '장</span></h3><button class="btn close-btn sm" data-close>✕ 닫기</button></div>' +
       phByHtml(every) +
-      '<div class="row" style="margin-top:8px;gap:8px">' + (pallSel
-        ? '<button class="btn pri" data-pall-save style="flex:1">📥 ' + Object.keys(pallSel).length + '장 폰에 저장</button><button class="btn" data-pall-cancel>그만</button>'
-        : (ps.length ? '<button class="btn sm" data-pall-pick>☑️ 골라서 저장</button>' : '')) + '</div>' +
+      '<div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap">' + (pallSel
+        ? '<button class="btn pri" data-pall-save style="flex:1 1 100%">📥 선택한 ' + Object.keys(pallSel).length + '장 저장</button><button class="btn" data-pall-all style="flex:1">' + (Object.keys(pallSel).length === ps.length ? '전체 해제' : '전체 선택') + '</button><button class="btn" data-pall-cancel style="flex:1">선택 취소</button>'   /* 2026-12-01 사용자: '그만'이 '닫기'와 헷갈림 */
+        : (ps.length ? '<button class="btn" data-pall-pick style="flex:1 1 0;min-width:0">👆 선택 저장</button><button class="btn pri" data-pall-saveall style="flex:1 1 0;min-width:0">📥 전체 저장 (' + ps.length + '장)</button>' : '')) + '</div>' +
       (days.length ? days.map(function (d) {
         var r = (S.D.rounds || []).filter(function (x) { return x.date === d; })[0];
         return '<div class="pa-day">' + md(d) + '(' + wd(d) + ')' + (r ? ' · ⛳ ' + esc(r.course) : '') + ' <span class="muted">· ' + byDay[d].length + '장</span></div>' +
@@ -5949,16 +5955,44 @@ function openGallery() {
     bindPhotos(el('#pall', sh));   // 작은 그림 불러오기
     els('[data-close]', sh).forEach(function (b) { b.onclick = function () { pallSel = null; closeSheet(); renderMain(); }; });
     els('[data-pby]', sh).forEach(function (b) { b.onclick = function () { phBy = b.dataset.pby; pallSel = null; draw(); }; });
+    /* 밀어서 여러 장 고르기 (2026-12-01 사용자): 고르는 중에 사진에서 옆으로 밀면, 처음 사진부터 손가락이 있는 사진까지 한꺼번에 고름(아래로 이어 밀면 여러 줄).
+       처음 사진이 안 골라져 있었으면 고르고, 골라져 있었으면 풂. 위아래로 먼저 밀면 그냥 화면 넘기기 */
+    function paintSel() {
+      els('[data-pall]', sh).forEach(function (x) { var on = !!pallSel[x.dataset.pall]; x.classList.toggle('sel', on); var ck = x.querySelector('.ck'); if (ck) ck.textContent = on ? '✓' : ''; });
+      var sb = el('[data-pall-save]', sh); if (sb) sb.textContent = '📥 선택한 ' + Object.keys(pallSel).length + '장 저장';
+    }
     els('[data-pall]', sh).forEach(function (b) {
+      if (pallSel) {
+        b.style.touchAction = 'pan-y';
+        b.addEventListener('pointerdown', function (e) { pDrag = { x: e.clientX, y: e.clientY, id: b.dataset.pall, on: !pallSel[b.dataset.pall], go: false, pid: e.pointerId }; });
+        b.addEventListener('pointermove', function (e) {
+          if (!pDrag || pDrag.pid !== e.pointerId) return;
+          if (!pDrag.go) {
+            var dx = Math.abs(e.clientX - pDrag.x), dy = Math.abs(e.clientY - pDrag.y);
+            if (dx < 12 || dx < dy) return;
+            pDrag.go = true; pDrag.base = Object.assign({}, pallSel); try { b.setPointerCapture(e.pointerId); } catch (er) {}
+            if (navigator.vibrate) try { navigator.vibrate(20); } catch (er) {}
+          }
+          var t = document.elementFromPoint(e.clientX, e.clientY), tb = t && t.closest && t.closest('[data-pall]'); if (!tb) return;
+          var order = photosAllShown().map(function (p) { return p.id; }), a = order.indexOf(pDrag.id), z = order.indexOf(tb.dataset.pall); if (a < 0 || z < 0) return;
+          var next = Object.assign({}, pDrag.base);
+          for (var k = Math.min(a, z); k <= Math.max(a, z); k++) { if (pDrag.on) next[order[k]] = 1; else delete next[order[k]]; }
+          pallSel = next; paintSel();
+        });
+        ['pointerup', 'pointercancel'].forEach(function (ev) { b.addEventListener(ev, function () { if (pDrag && pDrag.go) { pDragEnd = Date.now(); pDrag = null; draw(); } else pDrag = null; }); });
+      }
       b.onclick = function () {
         var id = b.dataset.pall;
+        if (Date.now() - pDragEnd < 400) return;   // 밀기를 끝낼 때 생기는 '누름'은 무시
         if (pallSel) { if (pallSel[id]) delete pallSel[id]; else pallSel[id] = 1; draw(); return; }
         nextSheetRet = function () { openGallery(); };   // 크게 보기를 닫으면 모아 보기로 돌아옴
         openPhoto('*', id);
       };
     });
-    var pk = el('[data-pall-pick]', sh); if (pk) pk.onclick = function () { pallSel = {}; draw(); toast('저장할 사진을 눌러 고르세요.', null, 2000); };
+    var pk = el('[data-pall-pick]', sh); if (pk) pk.onclick = function () { pallSel = {}; draw(); toast('사진을 누르거나, 옆으로 쓱 밀어 여러 장 고르세요.', null, 3000); };
     var cc = el('[data-pall-cancel]', sh); if (cc) cc.onclick = function () { pallSel = null; draw(); };
+    var sa = el('[data-pall-saveall]', sh); if (sa) sa.onclick = function () { savePhotosAll(photosAllShown()); };
+    var ca = el('[data-pall-all]', sh); if (ca) ca.onclick = function () { var ps2 = photosAllShown(); if (Object.keys(pallSel).length === ps2.length) pallSel = {}; else { pallSel = {}; ps2.forEach(function (p) { pallSel[p.id] = 1; }); } draw(); };   // 한 번에 모두 (2026-12-01 사용자)
     var sv = el('[data-pall-save]', sh); if (sv) sv.onclick = function () {
       var pick = photosAllShown().filter(function (p) { return pallSel[p.id]; }); if (!pick.length) return;
       pallSel = null; draw();
@@ -5973,6 +6007,22 @@ function openGallery() {
     };
   }
   draw();
+}
+/* 📥 전체 저장 (2026-12-01 사용자): 묻고 한 장씩 차례로 (원본이 있으면 원본) */
+function savePhotosAll(list) {
+  var pick = (list || (S.D.photos || []).slice().sort(function (a, b) { return (a.date + photoTime(a)).localeCompare(b.date + photoTime(b)); }));
+  if (!pick.length) return;
+  confirmBox('사진 ' + pick.length + '장을 모두 폰에 저장할까요? 한 장씩 받아서 몇 분 걸릴 수 있어요. 와이파이에서 하면 좋아요.', pick.length + '장 저장').then(function (y) {
+    if (!y) return;
+    var done = 0, fail = 0;
+    toast('📥 폰에 저장하는 중… 0/' + pick.length, null, 600000);
+    pick.reduce(function (pr, p) {
+      return pr.then(function () {
+        return loadForSave(p).then(function (u) { if (saveToPhone(u, p.date)) done++; else fail++; }, function () { fail++; })
+          .then(function () { toast('📥 폰에 저장하는 중… ' + (done + fail) + '/' + pick.length, null, 600000); return new Promise(function (r) { setTimeout(r, 700); }); });
+      });
+    }, Promise.resolve()).then(function () { toast(done + '장 폰에 저장했어요. 갤러리 › Download 앨범에 있어요.' + (fail ? ' (' + fail + '장은 실패)' : ''), null, 5000); });
+  });
 }
 function openPhoto(date, id, rid) {
   var all = date === '*', list = function () { return all ? photosAllShown() : photosShown(date, rid); };   // '*' = 사진 모아 보기에서 연 것 (날짜를 넘어 이어서 넘김)
@@ -6039,22 +6089,30 @@ function openPhoto(date, id, rid) {
 
 /* 통장 잔고 맞추기: 통장 앱에 보이는 잔고를 넣으면, 납부·사용 기록과의 차이(이자 등)를 자동으로 맞춤 */
 function feeBankForm() {
-  var F = feeStats();
+  /* 2026-12-01 사용자: 카카오뱅크 앱의 계좌·세이프박스 금액을 따로 적으면 합계로 이월금을 맞추고, 두 칸도 그 값으로 다시 시작 */
+  var F = feeStats(), st = S.D.settings, mn0 = Number(st.fee_bank_main || 0), sf0 = Number(st.fee_bank_safe || 0);
+  var acc0 = mn0 - ((mn0 + sf0) - F.balance), saf0 = sf0; if (acc0 < 0) { saf0 += acc0; acc0 = 0; }
   var sh = sheet('<h3>🏦 통장 잔고 맞추기</h3>' +
-    '<p class="small muted">통장 앱에 보이는 지금 잔고를 적으면, 납부·사용 기록과의 차이를 <b>이월금·이자 등</b>으로 넣어 앱 잔고를 통장과 똑같이 맞춥니다.</p>' +
-    '<div class="small">납부 합계 ' + won(F.paidTotal) + ' − 사용 ' + won(F.useTotal) + ' = <b>' + won(F.paidTotal - F.useTotal) + '</b> · 지금 이월금·이자 등 ' + won(F.interest) + '</div>' +
-    '<label class="lb">실제 통장 잔고 (원)</label><input class="inp money" id="fb-bal" inputmode="numeric" value="' + num(F.balance) + '">' +
-    '<div class="small" id="fb-int" style="margin-top:4px"></div>' +
+    '<p class="small muted">카카오뱅크 앱에 보이는 <b>계좌</b>와 <b>세이프박스</b> 금액을 적으면, 기록과의 차이(이자 등)를 <b>이월금·이자 등</b>에 넣어 앱 잔고를 통장과 똑같이 맞춥니다.</p>' +
+    '<div class="small">지금 앱 계산: 계좌 ' + won(acc0) + ' · 세이프박스 ' + won(saf0) + ' = <b>' + won(F.balance) + '</b></div>' +
+    '<label class="lb">💳 계좌 (원)</label><input class="inp money" id="fb-acc" inputmode="numeric" value="' + num(Math.round(acc0)) + '">' +
+    '<label class="lb">🔒 세이프박스 (원)</label><input class="inp money" id="fb-saf" inputmode="numeric" value="' + num(Math.round(saf0)) + '">' +
+    '<div class="small" id="fb-int" style="margin-top:6px"></div>' +
     '<label class="lb">기준일</label><input class="inp" id="fb-date" value="' + localNow().date + '" placeholder="2026-12-01">' +
     '<p class="small" id="fb-msg" style="color:var(--bad);min-height:18px"></p>' +
     '<div class="row" style="justify-content:flex-end"><button class="btn" id="fb-x">취소</button><button class="btn pri" id="fb-ok">맞추기</button></div>');
-  var inp = el('#fb-bal', sh);
-  function show() { var v = Number(inp.value.replace(/[^\d]/g, '')) || 0; el('#fb-int', sh).innerHTML = '→ 이월금·이자 등 <b>' + won(v - (F.paidTotal - F.useTotal)) + '</b>로 맞춰집니다.'; }
-  inp.oninput = function () { var v = inp.value.replace(/[^\d]/g, ''); inp.value = v ? num(Number(v)) : ''; show(); };
+  var ia = el('#fb-acc', sh), is = el('#fb-saf', sh);
+  function v(i) { return Number(i.value.replace(/[^\d]/g, '')) || 0; }
+  function show() {
+    var tot = v(ia) + v(is), d = tot - F.balance;
+    el('#fb-int', sh).innerHTML = '통장 합계 <b>' + won(tot) + '</b>' + (d ? ' (앱보다 ' + (d > 0 ? '+' : '−') + won(Math.abs(d)) + ')' : ' (앱과 같음)') +
+      '<br>→ 이월금·이자 등 ' + won(F.interest) + ' → <b>' + won(F.interest + d) + '</b>';
+  }
+  [ia, is].forEach(function (i) { i.oninput = function () { var x = i.value.replace(/[^\d]/g, ''); i.value = x ? num(Number(x)) : ''; show(); }; });
   show();
   el('#fb-x', sh).onclick = closeSheet;
   el('#fb-ok', sh).onclick = function () {
-    call('setFeeBank', { balance: inp.value.replace(/[^\d]/g, ''), asof: el('#fb-date', sh).value.trim() }).then(function (r) {
+    call('setFeeBank', { balance: v(ia) + v(is), main: v(ia), safe: v(is), asof: el('#fb-date', sh).value.trim(), useTotal: Math.round(F.useTotal) }).then(function (r) {
       S.D.settings = r.settings; saveCache(); closeSheet(); renderMain(); toast('통장 잔고에 맞췄습니다.');
     }).catch(function (e) { el('#fb-msg', sh).textContent = e.message; });
   };
