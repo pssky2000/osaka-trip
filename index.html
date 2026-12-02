@@ -109,7 +109,6 @@ a{color:var(--pri)}
 .tgrid button{min-height:42px;padding:6px 0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:min(calc(15px*var(--fs)),4.6vw);font-variant-numeric:tabular-nums}
 .tgrid button.on{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);font-weight:800}
 .tp-now{font-size:calc(30px*var(--fs));font-weight:800;text-align:center;font-variant-numeric:tabular-nums;margin:4px 0}
-.act-row{flex-wrap:wrap;gap:6px}.act-row>.btn{padding:10px 9px}
 .btn.pri{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:700}
 .btn.ghost{background:transparent}
 /* 카드 안 보통 단추는 카드 바탕과 살짝 다르게 (지도/위성 단추처럼, 2026-11-20 사용자: 갤러리 단추가 바탕에 묻힘) */
@@ -191,9 +190,6 @@ header.top .top-sub{margin-top:4px;align-items:center}
 .meet-card .mc-band{display:flex;align-items:center;justify-content:space-between;background:#ffd43b;color:#004d40;border-radius:12px;padding:8px 14px;font-weight:800;font-size:calc(15px*var(--fs));box-shadow:0 4px 10px rgba(0,0,0,.18)}
 .meet-card .mc-band b{font-size:calc(30px*var(--fs));line-height:1}
 .meet-card .mc-p{margin-top:8px;font-size:calc(14px*var(--fs));color:var(--sub)}
-.meet-ban{margin-top:10px;padding:8px 12px;border-radius:10px;background:#26a69a;color:#fff}
-.meet-ban .mb-t{font-size:calc(22px*var(--fs))}
-.meet-ban .mb-p{font-size:calc(13px*var(--fs));opacity:.95;margin-top:2px}
 
 /* 환율 */
 .fx-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}
@@ -276,7 +272,6 @@ nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0;mar
 .mapsw{display:grid;grid-template-columns:1fr 1fr;flex:none;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .mapsw button{border:0;background:rgba(127,127,127,.2);color:var(--ink);font:inherit;font-size:calc(13px*var(--fs));padding:5px 12px;min-width:calc(48px*var(--fs));text-align:center;cursor:pointer;white-space:nowrap}
 .mapsw button.on{background:var(--pri);color:#fff;font-weight:700}
-.edit-btn{width:100%;margin:4px 0 8px;border-style:dashed;border-width:1.5px;border-color:var(--pri);color:var(--pri);font-weight:700}
 .edit-on{border:2px solid var(--pri)}
 .tl{list-style:none;margin:0;padding:0}
 .it{display:flex;gap:10px;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0;padding:10px 12px;box-shadow:var(--shadow);touch-action:pan-y}
@@ -645,7 +640,6 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .it.lifting{transform:scale(1.02);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 /* 경비 */
 .cash{border:2px solid var(--pri)}
-.big-num{font-size:calc(26px*var(--fs));font-weight:900;margin:4px 0}
 .bar-bg{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}
 .bar-fg{height:100%;background:var(--pri);border-radius:6px}
 .bar-fg.warn{background:var(--warn)}
@@ -761,13 +755,7 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .wp-split{align-items:center}
 .wp-op{font-weight:900;font-size:calc(18px*var(--fs));color:var(--pri);padding:0 2px}
 .wp-money b{font-size:calc(16px*var(--fs))}
-.wp-day{margin:10px 0 4px;font-weight:700;font-size:calc(14px*var(--fs))}
-.wp-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.wp-ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg)}
-.wp-ph{cursor:pointer;padding:0;border:0;font:inherit;width:100%}
-.wp-ph img{width:100%;height:100%;object-fit:cover;display:block}
 .wp-btns .btn{white-space:nowrap;padding:10px 4px;min-width:0;flex:1 1 0 !important;overflow:hidden;text-overflow:ellipsis}
-.wp-ph .ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sub)}
 .wp-end{text-align:center;margin:14px 0 6px;font-size:calc(15px*var(--fs));line-height:1.6}
 .ro-bar{margin-top:6px;padding:6px 10px;border-radius:10px;background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:calc(13px*var(--fs))}
 .ar-step{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
@@ -860,7 +848,6 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
   .x-money .money,.x-money .mwrap.won .money{font-size:calc(17px*var(--fs));padding-left:8px;padding-right:calc(28px*var(--fs));letter-spacing:-.03em}
   .x-money .unit{font-size:calc(12px*var(--fs));right:8px}
 }
-.sub-lb{font-size:calc(13px*var(--fs));color:var(--sub);margin:8px 2px 4px}
 /* 창이 떠 있을 때 뒤 화면은 흐리게 */
 /* 창이 떠 있을 때: 뒤는 어둡고 흐리게, 창은 한 단계 밝은 색 + 테두리로 또렷하게 */
 :root{--sheet:#ffffff;--veil:rgba(20,28,22,.55)}
@@ -878,7 +865,7 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 :root[data-theme=dark]{--auto:#5a4a00}
 .auto{background:var(--auto)!important}
 .holes input.auto{background:var(--auto)}
-.holes input.mismatch,.sum-bad{outline:2px solid var(--bad)}
+.sum-bad{outline:2px solid var(--bad)}
 .rimg{max-width:100%;max-height:220px;border-radius:10px;margin-top:8px;cursor:zoom-in}
 .rc-box{border:1px dashed var(--pri);border-radius:14px;padding:10px;margin:6px 0 2px;background:var(--pri-soft)}
 .rc-row{display:flex;gap:10px;align-items:center;margin-top:8px}
@@ -889,7 +876,6 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 .admin-box>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 4px;font-weight:800;font-size:calc(16px*var(--fs));color:var(--warn);cursor:pointer}
 .admin-box>summary::-webkit-details-marker{display:none}
 .admin-box .card{margin-top:8px;background:color-mix(in srgb,var(--warn) 9%,var(--card));border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
-.admin-box[open] .adm-hint{display:none}
 .admin-box .btn:not(.pri){background:color-mix(in srgb,var(--warn) 16%,var(--card));border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
 /* 스코어: 라운드 버튼 4칸 같은 크기 · 사진 버튼 2칸 같은 크기 */
 .rounds{display:grid!important;grid-template-columns:repeat(4,1fr);gap:6px;overflow:visible}
@@ -1012,7 +998,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-54';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-55';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2395,11 +2381,15 @@ function wrapOpen() {
   };
 }
 
-function fitTitle() {   // 제목이 한 줄에 안 들어가면 그 제목 글씨만 줄임 (글씨 '아주 크게'일 때) (2026-12-02)
-  var t = el('header.top .title'); if (!t) return;
-  t.style.fontSize = '';
-  if (t.scrollWidth > t.clientWidth) t.style.fontSize = (parseFloat(getComputedStyle(t).fontSize) * t.clientWidth / t.scrollWidth - 0.3) + 'px';
+/* 한 줄 제목: 넘치면 그 제목 글씨만 조금씩 줄임(원래의 72%까지), 그래도 넘치면 줄 바꿈. 맨 위 앱 제목·일정 창 제목이 같이 씀 (2026-12-02 하나로) */
+function fitOneLine(h) {
+  if (!h) return;
+  h.style.fontSize = ''; h.style.whiteSpace = '';
+  var f = parseFloat(getComputedStyle(h).fontSize), min = f * 0.72;
+  while (h.scrollWidth > h.clientWidth + 1 && f > min) { f -= 0.5; h.style.fontSize = f + 'px'; }
+  if (h.scrollWidth > h.clientWidth + 1) h.style.whiteSpace = 'normal';
 }
+function fitTitle() { fitOneLine(el('header.top .title')); }
 function viewAll() {
   // 출발 전(출발일까지)은 준비물 카드를 맨 위에, 여행 중에는 맨 아래에 (도착일 지나면 숨김)
   var nd = localNow().date, pk = nd <= S.D.settings.end_date ? packCard() : '', early = nd <= S.D.settings.start_date;
@@ -2893,17 +2883,6 @@ function routeCard(it) {
 }
 
 /* ⏰ 알람 단추는 없앰(2026-11-20): 웹 앱은 시계 앱·빅스비를 열 수 없음(폰 시험으로 확정) → 사용자: "각자 알아서 맞추자" */
-/* 내일 깨는 시각: '기상' 일정, 없으면 첫 일정 1시간 전 */
-function wakeOf(date) {
-  var its = S.D.items.filter(function (x) { return x.date === date && x.time; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
-  if (!its.length) return null;
-  var w = its.filter(function (x) { return /기상/.test(x.title); })[0];
-  if (w) return { time: w.time, why: w.title };
-  if (its[0].type === 'flight') return null;   // 첫 일정이 비행기 도착(밤 비행기 안)이면 기상 카드 없음 (2026-11-21 점검: 12/20 05:55 기상이 나왔음)
-  var t = Math.max(0, toMin(its[0].time) - 60);
-  return { time: fromMin(t), why: '첫 일정 ' + its[0].time + ' ' + its[0].title + '의 1시간 전' };
-}
-/* 요약 탭: 오후 3시부터 '내일 기상' 카드 (여행 전날 ~ 마지막 전날) */
 /* 요약 탭: 공항 미팅 카드 — 출발 전날부터 미팅 시각까지 (기상 시각은 각자 알아서, 2026-11-25 사용자) */
 function meetCard() {
   var n = localNow(), tm = addDays(n.date, 1);
@@ -2915,25 +2894,10 @@ function meetCard() {
     '<div class="mc-band"><span>👥 공항 미팅</span><b>' + esc(p.time) + '</b></div>' +
     '<div class="mc-p">📍 ' + esc(p.place) + '</div></div>';
 }
-function wakeCard() {
-  var n = localNow(), st = S.D.settings, tm = addDays(n.date, 1);
-  if (n.min < 15 * 60 || tm < st.start_date || tm > st.end_date) return '';
-  var w = wakeOf(tm); if (!w) return '';
-  return '<div class="card wake-card"><div class="row between"><b>🌙 내일 ' + md(tm) + '(' + wd(tm) + ') 기상</b><b style="font-size:calc(20px*var(--fs))">' + esc(w.time) + '</b></div>' +
-    '<div class="small muted">' + esc(w.why) + '</div>' + meetBanner(tm) +
-    '</div>';
-}
 /* 공항 미팅 시각을 크게 (2026-11-25 사용자 요청: 기상 카드·가는 날 카드에 잘 보이게) */
 function meetParts(f) {
   var m = /^(\d{1,2}:\d{2})\s+(.*)$/.exec(String(f.meet || '').trim());
   return m ? { time: m[1], place: m[2] } : { time: '', place: String(f.meet || '') };
-}
-function meetBanner(date) {
-  var f = (S.D.flights || []).filter(function (x) { return x.date === date && x.meet; })[0];
-  if (!f) return '';
-  var p = meetParts(f);
-  return '<div class="meet-ban"><div class="row between"><b>👥 공항 미팅</b><b class="mb-t">' + esc(p.time) + '</b></div>' +
-    '<div class="mb-p">' + esc(p.place) + '</div></div>';
 }
 
 /* 일정 자세히: 표시 이름 아래 작은 줄. 원래 이름이 표시 이름으로 시작하면 나머지(주소 등)만 보여 줌 (2026-11-20, 사용자: '원래 이름: 임시 공영 주차장'은 겹치니 빼기)
@@ -3006,7 +2970,7 @@ function openItem(id) {
     '<div style="text-align:right;margin-top:14px"><button class="btn close-btn" id="iclose">✕ 닫기</button></div>';
   var sh = sheet(html);
   el('#iclose', sh).onclick = closeSheet;
-  (function fitTitle() { var h = el('.it-title', sh); if (!h) return; var f = parseFloat(getComputedStyle(h).fontSize), min = f * 0.72; while (h.scrollWidth > h.clientWidth + 1 && f > min) { f -= 0.5; h.style.fontSize = f + 'px'; } if (h.scrollWidth > h.clientWidth + 1) h.style.whiteSpace = 'normal'; })();
+  fitOneLine(el('.it-title', sh));
   // 1·2순위 지도 (2026-11-21): 지도 = 구글 지도(키는 서버가 줌), 위성 = 한국 안이면 Esri 위성(구글 위성이 한국에선 일반 지도처럼 나옴 — 사용자 폰 확인), 그 밖은 구글 위성
   // 키가 없거나 구글이 안 되면 오픈스트리트맵. [지도/위성]은 처음엔 위성, 고른 것은 이 폰에 기억(trip_isat)
   var iSat = function () { return String(LS.get('trip_isat', '1')) === '1'; };
@@ -3060,54 +3024,46 @@ function openItem(id) {
   else el('#ireq', sh).onclick = function () { backHere(); requestEdit(it); };
 }
 
-/* 📍 장소 넣기 (2026-12-02 사용자: 구글지도에서 장소를 누르고 맞으면 바로 들어가게).
-   앱 안 구글 지도(바로 앞 위치 있는 일정 근처, 없으면 숙소) → 지도 위 장소 아이콘을 누르면 이름을 받아(placeById) 아래에 보임 → [✓ 이 곳으로 넣기].
-   이름으로 찾기(지도에 번호 핀) · 빈 곳을 누르면 그 자리. 구글지도 앱 링크 붙여넣기는 접어 둠. 지금 있는 곳·근처 추천은 [✏️ 수정] 창에 */
-function placeLinkSheet(it) {
+/* 🗺️ 지도에서 장소 고르기 (2026-12-02 사용자: 구글지도에서 장소를 누르고 맞으면 바로 들어가게 · 위성지도로).
+   앱 안 구글 위성 지도(바로 앞 위치 있는 일정 근처, 없으면 숙소) → 지도 위 장소 아이콘을 누르면 이름을 받아(서버 placeById) 아래에 보임.
+   이름 [찾기]는 번호 핀 · 빈 곳을 누르면 그 자리 · 구글지도 앱 링크 붙여넣기는 접어 둠. 키가 없으면(미리보기) Esri 위성 + 빈 곳·찾기만.
+   [📍 장소 넣기] 창과 [✏️ 수정] 창이 같이 씀: opt.onPick(p, btn) = 고른 곳으로 할 일, opt.pickLabel = 단추 글 */
+function placeCenter(it) {
   var s = S.D.settings, near = null, past = false;
   itemsOf(it.date).forEach(function (x) { if (x.id === it.id) past = true; else if (!past && hasLL(x)) near = x; });   // 이 일정 바로 앞의 위치 있는 일정
-  var hotel = hasLL({ lat: s.hotel_lat, lng: s.hotel_lng }) ? { lat: s.hotel_lat, lng: s.hotel_lng } : { lat: 34.6766, lng: 135.5048 };
-  var c = near || hotel;
-  var sh = sheet('<h3 style="margin:0 0 4px">📍 장소 넣기</h3><div class="small muted">' + md(it.date) + '(' + wd(it.date) + ') ' + esc(it.time || '') + ' ' + esc(it.title) + '</div>' +
-    '<div class="fbox" style="margin-top:12px"><div class="fbt">🗺️ 구글지도에서 장소 찾기</div>' +
-      '<div class="row"><input class="inp" id="pl-q" placeholder="장소 이름 (비워도 돼요)" value="' + esc(it.place || '') + '"><button class="btn sm pri" id="pl-find" style="flex:none;white-space:nowrap">찾기</button></div>' +
-      '<div id="pl-map" style="height:300px;border-radius:12px;margin-top:8px;background:var(--bg)"><p class="small muted" style="padding:12px">지도를 불러오는 중…</p></div>' +
-      '<div class="small muted" style="margin-top:6px">지도에서 <b>장소 이름(아이콘)을 누르세요</b>. 빈 곳을 누르면 그 자리로 해요.' + (near ? ' (' + esc(nameOf(near) || near.title) + ' 근처)' : '') + '</div>' +
-      '<div id="pl-res"></div></div>' +
+  if (near) return near;
+  return hasLL({ lat: s.hotel_lat, lng: s.hotel_lng }) ? { lat: s.hotel_lat, lng: s.hotel_lng } : { lat: 34.6766, lng: 135.5048 };
+}
+function placePicker(box, it, opt) {
+  var c = placeCenter(it), q0 = opt.q || it.place || '';
+  box.innerHTML =
+    '<div class="row"><input class="inp" id="pl-q" placeholder="장소 이름 (비워도 돼요)" value="' + esc(q0) + '"><button class="btn sm pri" id="pl-find" style="flex:none;white-space:nowrap">찾기</button></div>' +
+    '<div id="pl-map" style="height:300px;border-radius:12px;margin-top:8px;background:var(--bg)"><p class="small muted" style="padding:12px">지도를 불러오는 중…</p></div>' +
+    '<div class="small muted" style="margin-top:6px">지도에서 <b>장소 이름(아이콘)을 누르세요</b>. 빈 곳을 누르면 그 자리로 해요.' + (c.title ? ' (' + esc(nameOf(c) || c.title) + ' 근처)' : '') + '</div>' +
+    '<div id="pl-res"></div>' +
     '<details style="margin-top:10px"><summary class="small muted">구글지도 앱에서 찾아 링크 붙여넣기</summary>' +
       '<a class="btn" id="pl-open" target="_blank" href="#" style="display:block;text-align:center;margin-top:6px;text-decoration:none">🗺️ 구글지도 앱 열기</a>' +
       '<div class="small muted" style="margin-top:6px">장소를 찾으면 <b>[공유] → [링크 복사]</b> 후 돌아와 아래에 붙여넣기</div>' +
       '<input class="inp" id="pl-link" placeholder="여기를 꾹 눌러 붙여넣기" style="margin-top:6px">' +
       '<div class="row" style="gap:8px;margin-top:6px"><button class="btn" id="pl-paste" style="flex:1">📋 붙여넣기</button><button class="btn" id="pl-go" style="flex:1">가져오기</button></div></details>' +
-    '<p class="small" id="pl-msg" style="min-height:18px;margin-top:8px"></p>' +
-    '<div class="row" style="justify-content:flex-end"><button class="btn" id="pl-x">닫기</button></div>');
-  el('#pl-x', sh).onclick = closeSheet;
-  var msg = el('#pl-msg', sh), res = el('#pl-res', sh), map = null;
-  /* map = 구글(장소 아이콘 누르기 됨) 또는 키가 없을 때 Leaflet(빈 곳 누르기·이름 찾기만). 같은 모양으로 씀:
-     map.pick(p) 고른 곳 핀 · map.pins(list, onPick) 번호 핀 · map.go(p, z) 옮기기 */
-  var putPlace = function (p, btn) {
-    btn.disabled = true; btn.textContent = '저장 중…';
-    var o = {}; ['id', 'date', 'time', 'title', 'type', 'place', 'display', 'lat', 'lng', 'gurl', 'memo', 'fixed', 'round_id', 'end_time'].forEach(function (k) { o[k] = it[k]; });
-    o.place = p.name || it.place || ''; o.display = ''; o.lat = p.lat; o.lng = p.lng; o.gurl = p.uri || '';
-    call('saveItem', { item: o }).then(function (rr) { afterAdmin(rr, '장소를 넣었어요'); openItem(it.id); })
-      .catch(function (e) { msg.textContent = e.message; btn.disabled = false; btn.textContent = '✓ 이 곳으로 넣기'; });
-  };
-  // 고른 곳을 아래에 보여 주고 [이 곳으로 넣기]
-  var choose = function (p, noMap) {
+    '<p class="small" id="pl-msg" style="min-height:18px;margin-top:8px"></p>';
+  var msg = el('#pl-msg', box), res = el('#pl-res', box), map = null, label = opt.pickLabel || '✓ 이 곳으로 넣기';
+  /* map = 구글 위성 또는 Esri 위성. map.pick(p) 고른 곳 핀 · map.pins(list, on) 번호 핀 · map.go(p) 옮기기 */
+  var choose = function (p, noMap) {   // 고른 곳을 아래에 보여 주고 [이 곳으로 …]
     msg.textContent = '';
     res.innerHTML = '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pri-soft)"><b>📍 ' + esc(p.name || '지도에서 고른 곳') + '</b>' +
       (p.address ? '<div class="small muted" style="margin-top:2px">' + esc(p.address) + '</div>' : '') +
-      (noMap ? '<iframe referrerpolicy="no-referrer-when-downgrade" src="' + esc(embedPlace(p, 16)) + '" style="width:100%;height:180px;border:0;border-radius:10px;display:block;margin-top:6px"></iframe>' : '') +
-      '<button class="btn pri" id="pl-put" style="width:100%;margin-top:8px">✓ 이 곳으로 넣기</button></div>';
-    el('#pl-put', sh).onclick = function () { putPlace(p, this); };
+      (noMap ? '<iframe referrerpolicy="no-referrer-when-downgrade" src="' + esc(embedPlace(p, 16, 1)) + '" style="width:100%;height:180px;border:0;border-radius:10px;display:block;margin-top:6px"></iframe>' : '') +
+      '<button class="btn pri" id="pl-put" style="width:100%;margin-top:8px">' + label + '</button></div>';
+    el('#pl-put', box).onclick = function () { opt.onPick(p, this); };
     if (map) map.pick(p);
-    setTimeout(function () { var b = el('#pl-put', sh); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 50);
+    setTimeout(function () { var b = el('#pl-put', box); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 50);
   };
-  var spot = function (lat, lng) { choose({ name: el('#pl-q', sh).value.trim(), lat: lat, lng: lng }); };   // 빈 곳 = 그 자리
+  var spot = function (lat, lng) { choose({ name: el('#pl-q', box).value.trim(), lat: lat, lng: lng }); };   // 빈 곳 = 그 자리
   var useGoogle = function () { return loadGmaps(S.D.mapsKey).then(function (g) {
-    var box = el('#pl-map', sh); if (!box || !box.isConnected) return;
-    box.innerHTML = '';
-    var gm = new g.maps.Map(box, { center: { lat: Number(c.lat), lng: Number(c.lng) }, zoom: 16, disableDefaultUI: true, zoomControl: true, clickableIcons: true, gestureHandling: 'greedy' });
+    var mb = el('#pl-map', box); if (!mb || !mb.isConnected) return;
+    mb.innerHTML = '';
+    var gm = new g.maps.Map(mb, { center: { lat: Number(c.lat), lng: Number(c.lng) }, zoom: 17, mapTypeId: 'hybrid', disableDefaultUI: true, zoomControl: true, clickableIcons: true, gestureHandling: 'greedy' });
     var pk = null, ms = [];
     gm.addListener('click', function (e) {
       if (e.placeId) {   // 지도 위 장소 아이콘
@@ -3123,16 +3079,16 @@ function placeLinkSheet(it) {
         ms.forEach(function (m) { m.setMap(null); }); ms = [];
         var bd = new g.maps.LatLngBounds();
         list.forEach(function (x, i) { var pos = { lat: Number(x.lat), lng: Number(x.lng) }; var m = new g.maps.Marker({ map: gm, position: pos, label: { text: String(i + 1), color: '#fff', fontWeight: '800' } }); m.addListener('click', function () { on(x); }); ms.push(m); bd.extend(pos); });
-        if (list.length > 1) gm.fitBounds(bd, 40); else if (list.length) { gm.setCenter(bd.getCenter()); gm.setZoom(17); }
+        if (list.length > 1) gm.fitBounds(bd, 40); else if (list.length) { gm.setCenter(bd.getCenter()); gm.setZoom(18); }
       },
-      go: function (p, z) { gm.setCenter({ lat: Number(p.lat), lng: Number(p.lng) }); gm.setZoom(z || 17); }
+      go: function (p) { gm.setCenter({ lat: Number(p.lat), lng: Number(p.lng) }); gm.setZoom(18); }
     };
   }); };
   var useLeaflet = function () { return loadLeaflet().then(function (L) {
-    var box = el('#pl-map', sh); if (!box || !box.isConnected) return;
-    box.innerHTML = '';
-    var lm = L.map(box, { zoomControl: true }).setView([Number(c.lat), Number(c.lng)], 16);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(lm);
+    var mb = el('#pl-map', box); if (!mb || !mb.isConnected) return;
+    mb.innerHTML = '';
+    var lm = L.map(mb, { zoomControl: true }).setView([Number(c.lat), Number(c.lng)], 17);
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' }).addTo(lm);
     var pk = null, ms = [];
     lm.on('click', function (e) { spot(e.latlng.lat, e.latlng.lng); });
     map = {
@@ -3140,18 +3096,18 @@ function placeLinkSheet(it) {
       pins: function (list, on) {
         ms.forEach(function (m) { lm.removeLayer(m); }); ms = [];
         list.forEach(function (x, i) { var m = L.marker([Number(x.lat), Number(x.lng)], { icon: L.divIcon({ className: '', html: '<div class="rpin">' + (i + 1) + '</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(lm); m.on('click', function () { on(x); }); ms.push(m); });
-        if (list.length > 1) lm.fitBounds(list.map(function (x) { return [Number(x.lat), Number(x.lng)]; }), { padding: [40, 40] }); else if (list.length) lm.setView([Number(list[0].lat), Number(list[0].lng)], 17);
+        if (list.length > 1) lm.fitBounds(list.map(function (x) { return [Number(x.lat), Number(x.lng)]; }), { padding: [40, 40] }); else if (list.length) lm.setView([Number(list[0].lat), Number(list[0].lng)], 18);
       },
-      go: function (p, z) { lm.setView([Number(p.lat), Number(p.lng)], z || 17); }
+      go: function (p) { lm.setView([Number(p.lat), Number(p.lng)], 18); }
     };
   }); };
   (S.D.mapsKey ? useGoogle().catch(useLeaflet) : useLeaflet()).catch(function (e) {
-    var box = el('#pl-map', sh);
-    if (box) box.innerHTML = '<p class="small" style="padding:12px;color:var(--bad)">' + esc(e.message) + ' 아래 「구글지도 앱에서 찾아 링크 붙여넣기」를 써 주세요.</p>';
+    var mb = el('#pl-map', box);
+    if (mb) mb.innerHTML = '<p class="small" style="padding:12px;color:var(--bad)">' + esc(e.message) + ' 아래 「구글지도 앱에서 찾아 링크 붙여넣기」를 써 주세요.</p>';
   });
   // 이름으로 찾기 → 지도에 번호 핀, 목록이나 핀을 누르면 고름
   var find = function () {
-    var q = el('#pl-q', sh).value.trim(); if (!q) return;
+    var q = el('#pl-q', box).value.trim(); if (!q) return;
     msg.textContent = '찾는 중…'; res.innerHTML = '';
     call('searchPlace', { q: q }).then(function (r) {
       var list = r.results || []; msg.textContent = list.length ? '' : '찾지 못했어요. 이름을 조금 바꿔 보세요.';
@@ -3160,32 +3116,46 @@ function placeLinkSheet(it) {
       els('[data-pr]', res).forEach(function (b) { b.onclick = function () { var x = list[Number(b.dataset.pr)]; if (map) map.go(x); choose(x, !map); }; });
     }).catch(function (e) { msg.textContent = e.message; });
   };
-  el('#pl-find', sh).onclick = find;
-  el('#pl-q', sh).onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); find(); } };
+  el('#pl-find', box).onclick = find;
+  el('#pl-q', box).onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); find(); } };
   // 구글지도 앱 링크 (접힌 칸)
-  el('#pl-open', sh).onclick = function () {
-    var q = el('#pl-q', sh).value.trim();
+  el('#pl-open', box).onclick = function () {
+    var q = el('#pl-q', box).value.trim();
     this.href = q ? 'https://www.google.com/maps/search/' + encodeURIComponent(q) + '/@' + c.lat + ',' + c.lng + ',15z' : 'https://www.google.com/maps/@' + c.lat + ',' + c.lng + ',16z';
   };
   var busy = false;
   var go = function () {
-    var raw = el('#pl-link', sh).value, m = raw.match(/https?:\/\/\S+/), url = m ? m[0] : raw.trim();   // 구글지도 공유 글은 '장소 이름 + 링크'라 링크만 뽑음
+    var raw = el('#pl-link', box).value, m = raw.match(/https?:\/\/\S+/), url = m ? m[0] : raw.trim();   // 구글지도 공유 글은 '장소 이름 + 링크'라 링크만 뽑음
     if (!url || busy) return;
     var local = parseMapUrlLocal(url);
     busy = true; msg.textContent = '위치 찾는 중…';
     (local ? Promise.resolve(local) : call('resolveMapLink', { url: url })).then(function (r) {
-      var nm = r.name || (m ? raw.slice(0, m.index).trim().split('\n')[0] : '') || el('#pl-q', sh).value.trim();
+      var nm = r.name || (m ? raw.slice(0, m.index).trim().split('\n')[0] : '') || el('#pl-q', box).value.trim();
       if (map) map.go(r);
       choose({ name: nm, lat: r.lat, lng: r.lng, uri: /^https:\/\//.test(url) ? url : '' }, !map);
     }).catch(function (e) { msg.textContent = e.message; }).then(function () { busy = false; });
   };
-  el('#pl-go', sh).onclick = go;
-  el('#pl-link', sh).addEventListener('paste', function () { setTimeout(go, 50); });   // 붙여 넣으면 바로 찾음
-  el('#pl-paste', sh).onclick = function () {
+  el('#pl-go', box).onclick = go;
+  el('#pl-link', box).addEventListener('paste', function () { setTimeout(go, 50); });   // 붙여 넣으면 바로 찾음
+  el('#pl-paste', box).onclick = function () {
     if (!navigator.clipboard || !navigator.clipboard.readText) { msg.textContent = '링크 칸을 꾹 눌러 [붙여넣기]를 골라 주세요.'; return; }
-    navigator.clipboard.readText().then(function (t) { el('#pl-link', sh).value = t || ''; if (t) go(); else msg.textContent = '복사한 링크가 없어요.'; })
+    navigator.clipboard.readText().then(function (t) { el('#pl-link', box).value = t || ''; if (t) go(); else msg.textContent = '복사한 링크가 없어요.'; })
       .catch(function () { msg.textContent = '링크 칸을 꾹 눌러 [붙여넣기]를 골라 주세요.'; });
   };
+}
+/* 📍 장소 넣기 창 (위치 없는 일정): 지도에서 고르면 바로 저장 */
+function placeLinkSheet(it) {
+  var sh = sheet('<h3 style="margin:0 0 4px">📍 장소 넣기</h3><div class="small muted">' + md(it.date) + '(' + wd(it.date) + ') ' + esc(it.time || '') + ' ' + esc(it.title) + '</div>' +
+    '<div class="fbox" style="margin-top:12px"><div class="fbt">🗺️ 구글지도에서 장소 찾기</div><div id="pl-box"></div></div>' +
+    '<div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="pl-x">닫기</button></div>');
+  el('#pl-x', sh).onclick = closeSheet;
+  placePicker(el('#pl-box', sh), it, { onPick: function (p, btn) {
+    btn.disabled = true; btn.textContent = '저장 중…';
+    var o = {}; ['id', 'date', 'time', 'title', 'type', 'place', 'display', 'lat', 'lng', 'gurl', 'memo', 'fixed', 'round_id', 'end_time'].forEach(function (k) { o[k] = it[k]; });
+    o.place = p.name || it.place || ''; o.display = ''; o.lat = p.lat; o.lng = p.lng; o.gurl = p.uri || '';
+    call('saveItem', { item: o }).then(function (rr) { afterAdmin(rr, '장소를 넣었어요'); openItem(it.id); })
+      .catch(function (e) { el('#pl-msg', sh).textContent = e.message; btn.disabled = false; btn.textContent = '✓ 이 곳으로 넣기'; });
+  } });
 }
 
 function requestEdit(it) {
@@ -3214,12 +3184,10 @@ function editItem(it, preset) {
     '<label class="lb">종류' + (ty0 ? '' : ' <span class="small muted">(골라 주세요)</span>') + '</label><input type="hidden" id="e-type" value="' + esc(ty0) + '"><div class="tygrid" id="e-tyg">' + Object.keys(TYPES).filter(function (k) { return k !== 'golf' || golfOn() || ty0 === 'golf'; }).map(function (k) { return '<button type="button" data-ty="' + k + '"' + (k === ty0 ? ' class="on"' : '') + '><span class="e">' + TYPES[k][0] + '</span>' + TYPES[k][1] + '</button>'; }).join('') + '</div>' +
     '<label class="lb">할 일 <span class="small muted">(종류를 고르면 자동으로 채워져요. 고쳐 써도 돼요)</span></label><input class="inp" id="e-title" value="' + esc(it.title) + '" placeholder="예) 저녁">' +
     '<div class="fbox"><div class="fbt">📍 장소</div>' +
-    '<label class="lb" style="margin-top:0">🔎 장소 찾기 (이름이나 주소)</label><div class="row"><input class="inp" id="e-q" placeholder="예) 도톤보리 글리코 간판" value="' + esc(it.place || '') + '"><button class="btn sm pri" id="e-find" style="flex:none;white-space:nowrap">찾기</button></div>' +
+    /* 장소 고르기는 [📍 장소 넣기]와 같은 지도 (2026-12-02 하나로) */
+    '<button type="button" class="btn pri" id="e-pick" style="width:100%">🗺️ 지도에서 장소 고르기</button><div id="e-pickbox"></div>' +
     '<button type="button" class="btn" id="e-here" style="width:100%;margin-top:6px">📡 지금 있는 곳으로 찾기</button>' +
     '<div id="e-res"></div>' +
-    '<details style="margin-top:6px"><summary class="small muted">구글지도 링크로 넣기</summary>' +
-      '<div class="row" style="margin-top:6px"><input class="inp" id="e-link" placeholder="구글지도 → 공유 → 링크 복사"><button class="btn sm" id="e-resolve" style="flex:none;white-space:nowrap">가져오기</button></div>' +
-      '<a class="small" id="e-gmap" target="_blank" href="#">구글지도에서 직접 찾기 ↗</a> <span class="small muted">(찾은 뒤 공유 → 링크 복사 → 위 칸에 붙여넣기)</span></details>' +
     '<label class="lb">원래 이름 (장소)</label><input class="inp" id="e-place" value="' + esc(it.place) + '">' +
     '<label class="lb">표시 이름 (화면에 보일 짧은 이름, 비우면 원래 이름)</label><input class="inp" id="e-display" value="' + esc(it.display) + '" placeholder="예) 신오복">' +
     '<div class="row small muted" style="margin-top:6px"><span id="e-ll">' + (hasLL(it) ? '위치 ' + Number(it.lat).toFixed(5) + ', ' + Number(it.lng).toFixed(5) : '위치 없음') + '</span>' +
@@ -3253,13 +3221,13 @@ function editItem(it, preset) {
     el('#e-ll', sh).textContent = '위치 ' + Number(r.lat).toFixed(5) + ', ' + Number(r.lng).toFixed(5) + (r.address ? ' · ' + r.address : '');
     if (name) el('#e-place', sh).value = name;
   };
-  var find = function () {
-    var q = el('#e-q', sh).value.trim(); if (!q) return;
-    var box = el('#e-res', sh); box.innerHTML = '<p class="small muted">찾는 중…</p>';
-    call('searchPlace', { q: q }).then(function (r) {
-      if (!r.results.length) { box.innerHTML = '<p class="small" style="color:var(--warn)">찾지 못했습니다. 이름을 조금 바꾸거나 "구글지도 링크로 넣기"를 써 주세요.</p>'; return; }
-      showRes(box, r.results, q);
-    }).catch(function (e) { box.innerHTML = '<p class="small" style="color:var(--bad)">' + esc(e.message) + '</p>'; });
+  el('#e-pick', sh).onclick = function () {
+    this.style.display = 'none';
+    var cur = { id: it.id, date: el('#e-date', sh).value || it.date, place: el('#e-place', sh).value.trim() };
+    placePicker(el('#e-pickbox', sh), cur, { pickLabel: '✓ 이 곳으로 고르기', onPick: function (p, btn) {
+      setLoc(p, p.name); el('#e-display', sh).value = ''; drawReco();
+      btn.disabled = true; btn.textContent = '✓ 골랐어요'; el('#pl-msg', sh).textContent = '맨 아래 [저장]을 누르면 들어가요.';
+    } });
   };
   // 찾은 목록·추천 목록 보여 주기 → 줄을 누르면 위치·이름을 넣고 지도로 확인
   var showRes = function (box, results, q, reco) {
@@ -3349,7 +3317,7 @@ function editItem(it, preset) {
       card.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
       card.addEventListener('touchend', function (e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 50) pick(cur + (dx < 0 ? 1 : -1), true); });
       el('#e-rput', sh).onclick = function () {
-        setLoc(x, x.name); el('#e-q', sh).value = x.name; el('#e-display', sh).value = '';
+        setLoc(x, x.name); el('#e-display', sh).value = '';
         if (!el('#e-title', sh).value.trim()) el('#e-title', sh).value = defaultTitle(ty);
         this.textContent = '✓ 일정 장소로 넣었어요'; this.disabled = true;
       };
@@ -3406,7 +3374,6 @@ function editItem(it, preset) {
   }; });
   el('#e-date', sh).onchange = drawReco;
   drawReco();
-  el('#e-find', sh).onclick = find;
   // 현위치: 폰 위치 → '지금 있는 곳' + 바로 옆 가게들(가까운 순) → 고르면 넣음
   el('#e-here', sh).onclick = function () {
     var box = el('#e-res', sh);
@@ -3421,21 +3388,6 @@ function editItem(it, preset) {
     }, function (err) {
       box.innerHTML = '<p class="small" style="color:var(--bad)">' + (err.code === 1 ? '위치 사용이 꺼져 있어요. Chrome 주소창 옆 설정에서 위치를 [허용]으로 바꿔 주세요.' : '위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.') + '</p>';
     }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
-  };
-  el('#e-q', sh).onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); find(); } };
-  el('#e-gmap', sh).onclick = function () { this.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(el('#e-q', sh).value.trim() || el('#e-place', sh).value.trim()); };
-  el('#e-resolve', sh).onclick = function () {
-    var url = el('#e-link', sh).value.trim(); if (!url) return;
-    var local = parseMapUrlLocal(url);
-    var p = local ? Promise.resolve(local) : call('resolveMapLink', { url: url });
-    el('#e-msg', sh).textContent = '위치 찾는 중…';
-    p.then(function (r) {
-      loc = { lat: r.lat, lng: r.lng, gurl: '' };
-      el('#e-ll', sh).textContent = '위치 ' + r.lat.toFixed(5) + ', ' + r.lng.toFixed(5);
-      if (r.name && !el('#e-place', sh).value) el('#e-place', sh).value = r.name;
-      else if (r.name) el('#e-place', sh).value = r.name;
-      el('#e-msg', sh).textContent = '';
-    }).catch(function (e) { el('#e-msg', sh).textContent = e.message; });
   };
   if (!isNew) el('#e-del', sh).onclick = function () { deleteItemAsk(it); };
   el('#e-ok', sh).onclick = function () {
@@ -4096,7 +4048,6 @@ function scanScorecards(files) {
     reviewScorecard(merged, r, shots.filter(Boolean));
   });
 }
-function scanScorecard(file) { scanScorecards([file]); }
 
 function reviewScorecard(res, r, shot) {
   var names = memberNames(), shots = Array.isArray(shot) ? shot : shot ? [shot] : [];
@@ -4589,7 +4540,6 @@ function rateTxt(r) { r = Number(r) || 0; return '¥100 = ' + num(Math.round(r *
 function bahtInt(n) { return baht(Math.round(Number(n) || 0)); }   // 엔, 소수 없이 (좁은 칸용)
 function wonShort(n) { n = Math.round(n); if (Math.abs(n) >= 10000) return (Math.round(n / 1000) / 10) + '만원'; return num(n) + '원'; }
 /* 정산·경비는 가정 단위: 회원 탭 family 칸(남편 이름)이 같은 사람은 한 몫. family가 비었으면 자기 이름 (오사카 2026-11-24) */
-function familyOf(n) { var m = S.D.members.filter(function (x) { return x.name === n; })[0]; return (m && m.family) || n; }
 function memberNames() { var out = []; S.D.members.forEach(function (m) { var f = m.family || m.name; if (out.indexOf(f) < 0) out.push(f); }); return out; }
 function allNames() { return S.D.members.map(function (m) { return m.name; }); }
 function golfOn() { return String((S.D && S.D.settings && S.D.settings.golf_on) || '').toUpperCase() === 'TRUE'; }
