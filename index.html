@@ -1012,7 +1012,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-53';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-54';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2646,14 +2646,17 @@ S.traffic = LS.get('trip_traffic', {});
 var trafficBusy = {};
 function trafficOf(a, b, r) {
   if (!b.date || !b.time || !S.token) return null;
-  if (b.date < localNow().date) return null;   // 지난 날짜는 구글이 받지 않아 묻지 않음 (끝난 여행에서 헛걸음 막기)
+  /* 지난 날짜는 구글이 받지 않음 → 다음 주(또는 그 뒤) 같은 요일 같은 시각으로 물어봄
+     (2026-12-02 사용자: 여행이 끝나니 금요일 저녁 막힘이 다시 안 보임) */
+  var qd = b.date, today = localNow().date;
+  if (qd < today) { var dd = new Date(qd + 'T00:00:00Z'); while (dd.toISOString().slice(0, 10) <= today) dd.setUTCDate(dd.getUTCDate() + 7); qd = dd.toISOString().slice(0, 10); }
   var arr = toMin(b.time); if (arr === null) return null;
   var tm = fromMin(Math.floor((arr - r.min) / 10) * 10);
-  var key = ll(a) + '>' + ll(b) + '@' + b.date + ' ' + tm, t = S.traffic[key];
+  var key = ll(a) + '>' + ll(b) + '@' + qd + ' ' + tm, t = S.traffic[key];
   if (t) return t.min ? t : null;
   if ((trafficBusy[key] && Date.now() - trafficBusy[key] < 600e3) || !navigator.onLine) return null;   // 묻는 중이거나 10분 안에 실패했으면 쉼
   trafficBusy[key] = Date.now();
-  callRaw('trafficTime', { a: { lat: a.lat, lng: a.lng }, b: { lat: b.lat, lng: b.lng }, date: b.date, time: tm }).then(function (d) {
+  callRaw('trafficTime', { a: { lat: a.lat, lng: a.lng }, b: { lat: b.lat, lng: b.lng }, date: qd, time: tm }).then(function (d) {
     if (d && d.min) S.traffic[key] = { min: d.min, freeMin: d.freeMin, km: d.km };
     else if (d && d.past) S.traffic[key] = { past: 1 };          // 지난 시각: 다시 묻지 않음
     else return;                                                   // 키 없음·오류: 10분 뒤 다시
