@@ -1012,7 +1012,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-52';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-53';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -2970,11 +2970,8 @@ function openItem(id) {
       : '<div class="row wrap-row" style="margin:10px 0"><a class="btn sm" target="_blank" href="' + esc(gmapOpen(it)) + '">🗺️ 구글지도에서 열기</a>' +
         (wantNearby(it) ? '<a class="btn sm" target="_blank" href="' + esc(gmapNearby(it)) + '">🍽️ 주변 맛집</a>' : '') + '</div>')
     : '<p class="small muted">아직 위치가 없습니다.' + (S.me.isAdmin ? '' : ' 관리자에게 수정 요청을 보내 주세요.') + '</p>' +
-      (S.me.isAdmin && !isRO() ? '<div class="fbox" style="margin:6px 0 10px"><div class="fbt">🔎 장소 찾기</div>' +
-        '<div class="row"><input class="inp" id="iq" placeholder="예) 가게 이름이나 주소"><button class="btn sm pri" id="ifind" style="flex:none;white-space:nowrap">찾기</button></div>' +
-        '<button type="button" class="btn" id="ihere" style="width:100%;margin-top:6px">📡 지금 있는 곳으로 찾기</button>' +
-        ({ meal: 1, massage: 1, bar: 1 }[it.type] ? '<button type="button" class="btn" id="ireco" style="width:100%;margin-top:6px">' + itemIcon(it) + ' 근처 추천 보기</button>' : '') +
-        '<div id="ires"></div></div>' : '');
+      /* 장소 찾기는 수정 창 한 곳에서 — 여기는 그리로 바로 가는 단추 하나 (2026-12-02 사용자: 두 곳에 같은 기능이 겹침) */
+      (S.me.isAdmin && !isRO() ? '<button type="button" class="btn pri" id="iplace" style="width:100%;margin:6px 0 10px">📍 장소 넣기</button>' : '');
   // 이 일정에서 적은 지출 (경비를 볼 수 있는 사람만)
   var exs = canMoney() ? (S.D.expenses || []).filter(function (e) { return e.item_id === id; }) : [];
   /* 💰 지출 (2026-11-20 다시 짬): 적은 지출은 줄로 보이고 줄을 누르면 고치기·삭제 창, [＋ 지출 적기]는 바로 적는 창 */
@@ -3053,52 +3050,139 @@ function openItem(id) {
     expenseForm(null, { date: it.date, item_id: it.id, category: cat, title: nameOf(it) || it.title });
   };
   els('[data-iex]', sh).forEach(function (b) { b.onclick = function () { var e = (S.D.expenses || []).filter(function (x) { return x.id === b.dataset.iex; })[0]; if (e) { nextSheetRet = function () { openItem(id); }; expenseForm(e); } }; });
-  // 장소 찾기 → 줄을 누르면 지도로 확인 → [이 곳으로 넣기]로 저장
-  if (el('#ifind', sh)) {
-    var ires = el('#ires', sh);
-    var putPlace = function (x) {
-      var o = {}; ['id', 'date', 'time', 'title', 'type', 'place', 'display', 'lat', 'lng', 'gurl', 'memo', 'fixed', 'round_id'].forEach(function (k) { o[k] = it[k]; });
-      o.place = x.here ? (x.address || '').split(',')[0] : x.name; o.display = ''; o.lat = x.lat; o.lng = x.lng; o.gurl = x.uri || '';
-      call('saveItem', { item: o }).then(function (r) { afterAdmin(r, '장소를 넣었어요'); openItem(id); }).catch(function (e) { toast(e.message); });
-    };
-    var showList = function (list, head) {
-      if (!list.length) { ires.innerHTML = '<p class="small" style="color:var(--warn)">찾지 못했습니다. 이름을 조금 바꿔 보세요.</p>'; return; }
-      ires.innerHTML = (head || '') + list.map(function (x, i) { return '<button class="vrow" data-ir="' + i + '" style="grid-template-columns:auto 1fr;margin-top:6px"><span class="ic">📍</span><span><div class="t">' + esc(x.name) + '</div><div class="s">' + esc(x.address || '') + '</div></span></button>'; }).join('') + '<div id="imap"></div>';
-      els('[data-ir]', ires).forEach(function (b) { b.onclick = function () {
-        var x = list[Number(b.dataset.ir)];
-        els('[data-ir]', ires).forEach(function (o) { o.style.background = o === b ? 'var(--pri-soft)' : ''; });
-        el('#imap', ires).innerHTML = '<iframe referrerpolicy="no-referrer-when-downgrade" src="' + esc(embedPlace(x, 16)) + '" style="width:100%;height:220px;border:0;border-radius:10px;display:block;margin-top:8px"></iframe>' +
-          '<button class="btn pri" id="iput" style="width:100%;margin-top:8px">✓ 이 곳으로 넣기</button>';
-        el('#iput', ires).onclick = function () { this.disabled = true; this.textContent = '저장 중…'; putPlace(x); };
-      }; });
-    };
-    var ifind = function () {
-      var q = el('#iq', sh).value.trim(); if (!q) return;
-      ires.innerHTML = '<p class="small muted">찾는 중…</p>';
-      call('searchPlace', { q: q }).then(function (r) { showList(r.results); }).catch(function (e) { ires.innerHTML = '<p class="small" style="color:var(--bad)">' + esc(e.message) + '</p>'; });
-    };
-    el('#ifind', sh).onclick = ifind;
-    el('#iq', sh).onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); ifind(); } };
-    el('#ihere', sh).onclick = function () {
-      if (!navigator.geolocation) { ires.innerHTML = '<p class="small" style="color:var(--bad)">이 폰에서는 위치를 쓸 수 없어요.</p>'; return; }
-      ires.innerHTML = '<p class="small muted">지금 위치를 찾는 중… (위치 허용을 물으면 [허용]을 눌러 주세요)</p>';
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        call('placesHere', { lat: pos.coords.latitude, lng: pos.coords.longitude }).then(function (r) {
-          r.results.forEach(function (x) { if (!x.here && x.km !== undefined) x.address = Math.round(x.km * 1000) + 'm · ' + x.address; });
-          showList(r.results, '<p class="small muted" style="margin:6px 0 2px">맨 위는 지금 서 있는 곳, 아래는 바로 옆 가게예요.</p>');
-        }).catch(function (e) { ires.innerHTML = '<p class="small" style="color:var(--bad)">' + esc(e.message) + '</p>'; });
-      }, function (err) {
-        ires.innerHTML = '<p class="small" style="color:var(--bad)">' + (err.code === 1 ? '위치 사용이 꺼져 있어요. Chrome 주소창 옆 설정에서 위치를 [허용]으로 바꿔 주세요.' : '위치를 찾지 못했어요. 잠시 뒤 다시 눌러 주세요.') + '</p>';
-      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
-    };
-    if (el('#ireco', sh)) el('#ireco', sh).onclick = function () {
-      editItem(it);
-      setTimeout(function () { var b = document.getElementById('e-rb'); if (b) { b.scrollIntoView({ block: 'center' }); b.click(); } }, 350);
-    };
-  }
   var backHere = function () { nextSheetRet = function () { openItem(id); }; };   // 수정·요청·삭제 창을 닫으면 이 창으로
+  // [📍 장소 넣기] → 구글지도로 찾고 링크만 붙여 넣는 작은 창 (2026-12-02 사용자: 구글지도 관련 내용만)
+  if (el('#iplace', sh)) el('#iplace', sh).onclick = function () { backHere(); placeLinkSheet(it); };
   if (S.me.isAdmin) el('#iedit', sh).onclick = function () { backHere(); editItem(it); };
   else el('#ireq', sh).onclick = function () { backHere(); requestEdit(it); };
+}
+
+/* 📍 장소 넣기 (2026-12-02 사용자: 구글지도에서 장소를 누르고 맞으면 바로 들어가게).
+   앱 안 구글 지도(바로 앞 위치 있는 일정 근처, 없으면 숙소) → 지도 위 장소 아이콘을 누르면 이름을 받아(placeById) 아래에 보임 → [✓ 이 곳으로 넣기].
+   이름으로 찾기(지도에 번호 핀) · 빈 곳을 누르면 그 자리. 구글지도 앱 링크 붙여넣기는 접어 둠. 지금 있는 곳·근처 추천은 [✏️ 수정] 창에 */
+function placeLinkSheet(it) {
+  var s = S.D.settings, near = null, past = false;
+  itemsOf(it.date).forEach(function (x) { if (x.id === it.id) past = true; else if (!past && hasLL(x)) near = x; });   // 이 일정 바로 앞의 위치 있는 일정
+  var hotel = hasLL({ lat: s.hotel_lat, lng: s.hotel_lng }) ? { lat: s.hotel_lat, lng: s.hotel_lng } : { lat: 34.6766, lng: 135.5048 };
+  var c = near || hotel;
+  var sh = sheet('<h3 style="margin:0 0 4px">📍 장소 넣기</h3><div class="small muted">' + md(it.date) + '(' + wd(it.date) + ') ' + esc(it.time || '') + ' ' + esc(it.title) + '</div>' +
+    '<div class="fbox" style="margin-top:12px"><div class="fbt">🗺️ 구글지도에서 장소 찾기</div>' +
+      '<div class="row"><input class="inp" id="pl-q" placeholder="장소 이름 (비워도 돼요)" value="' + esc(it.place || '') + '"><button class="btn sm pri" id="pl-find" style="flex:none;white-space:nowrap">찾기</button></div>' +
+      '<div id="pl-map" style="height:300px;border-radius:12px;margin-top:8px;background:var(--bg)"><p class="small muted" style="padding:12px">지도를 불러오는 중…</p></div>' +
+      '<div class="small muted" style="margin-top:6px">지도에서 <b>장소 이름(아이콘)을 누르세요</b>. 빈 곳을 누르면 그 자리로 해요.' + (near ? ' (' + esc(nameOf(near) || near.title) + ' 근처)' : '') + '</div>' +
+      '<div id="pl-res"></div></div>' +
+    '<details style="margin-top:10px"><summary class="small muted">구글지도 앱에서 찾아 링크 붙여넣기</summary>' +
+      '<a class="btn" id="pl-open" target="_blank" href="#" style="display:block;text-align:center;margin-top:6px;text-decoration:none">🗺️ 구글지도 앱 열기</a>' +
+      '<div class="small muted" style="margin-top:6px">장소를 찾으면 <b>[공유] → [링크 복사]</b> 후 돌아와 아래에 붙여넣기</div>' +
+      '<input class="inp" id="pl-link" placeholder="여기를 꾹 눌러 붙여넣기" style="margin-top:6px">' +
+      '<div class="row" style="gap:8px;margin-top:6px"><button class="btn" id="pl-paste" style="flex:1">📋 붙여넣기</button><button class="btn" id="pl-go" style="flex:1">가져오기</button></div></details>' +
+    '<p class="small" id="pl-msg" style="min-height:18px;margin-top:8px"></p>' +
+    '<div class="row" style="justify-content:flex-end"><button class="btn" id="pl-x">닫기</button></div>');
+  el('#pl-x', sh).onclick = closeSheet;
+  var msg = el('#pl-msg', sh), res = el('#pl-res', sh), map = null;
+  /* map = 구글(장소 아이콘 누르기 됨) 또는 키가 없을 때 Leaflet(빈 곳 누르기·이름 찾기만). 같은 모양으로 씀:
+     map.pick(p) 고른 곳 핀 · map.pins(list, onPick) 번호 핀 · map.go(p, z) 옮기기 */
+  var putPlace = function (p, btn) {
+    btn.disabled = true; btn.textContent = '저장 중…';
+    var o = {}; ['id', 'date', 'time', 'title', 'type', 'place', 'display', 'lat', 'lng', 'gurl', 'memo', 'fixed', 'round_id', 'end_time'].forEach(function (k) { o[k] = it[k]; });
+    o.place = p.name || it.place || ''; o.display = ''; o.lat = p.lat; o.lng = p.lng; o.gurl = p.uri || '';
+    call('saveItem', { item: o }).then(function (rr) { afterAdmin(rr, '장소를 넣었어요'); openItem(it.id); })
+      .catch(function (e) { msg.textContent = e.message; btn.disabled = false; btn.textContent = '✓ 이 곳으로 넣기'; });
+  };
+  // 고른 곳을 아래에 보여 주고 [이 곳으로 넣기]
+  var choose = function (p, noMap) {
+    msg.textContent = '';
+    res.innerHTML = '<div style="margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pri-soft)"><b>📍 ' + esc(p.name || '지도에서 고른 곳') + '</b>' +
+      (p.address ? '<div class="small muted" style="margin-top:2px">' + esc(p.address) + '</div>' : '') +
+      (noMap ? '<iframe referrerpolicy="no-referrer-when-downgrade" src="' + esc(embedPlace(p, 16)) + '" style="width:100%;height:180px;border:0;border-radius:10px;display:block;margin-top:6px"></iframe>' : '') +
+      '<button class="btn pri" id="pl-put" style="width:100%;margin-top:8px">✓ 이 곳으로 넣기</button></div>';
+    el('#pl-put', sh).onclick = function () { putPlace(p, this); };
+    if (map) map.pick(p);
+    setTimeout(function () { var b = el('#pl-put', sh); if (b) b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 50);
+  };
+  var spot = function (lat, lng) { choose({ name: el('#pl-q', sh).value.trim(), lat: lat, lng: lng }); };   // 빈 곳 = 그 자리
+  var useGoogle = function () { return loadGmaps(S.D.mapsKey).then(function (g) {
+    var box = el('#pl-map', sh); if (!box || !box.isConnected) return;
+    box.innerHTML = '';
+    var gm = new g.maps.Map(box, { center: { lat: Number(c.lat), lng: Number(c.lng) }, zoom: 16, disableDefaultUI: true, zoomControl: true, clickableIcons: true, gestureHandling: 'greedy' });
+    var pk = null, ms = [];
+    gm.addListener('click', function (e) {
+      if (e.placeId) {   // 지도 위 장소 아이콘
+        e.stop();   // 구글 기본 말풍선 대신 아래에 보여 줌
+        msg.textContent = '장소 이름을 받는 중…';
+        call('placeById', { id: e.placeId }).then(function (p) { choose(p); })
+          .catch(function (er) { spot(e.latLng.lat(), e.latLng.lng()); msg.textContent = er.message; });
+      } else spot(e.latLng.lat(), e.latLng.lng());
+    });
+    map = {
+      pick: function (p) { if (pk) pk.setMap(null); pk = new g.maps.Marker({ map: gm, position: { lat: Number(p.lat), lng: Number(p.lng) }, zIndex: 999 }); },
+      pins: function (list, on) {
+        ms.forEach(function (m) { m.setMap(null); }); ms = [];
+        var bd = new g.maps.LatLngBounds();
+        list.forEach(function (x, i) { var pos = { lat: Number(x.lat), lng: Number(x.lng) }; var m = new g.maps.Marker({ map: gm, position: pos, label: { text: String(i + 1), color: '#fff', fontWeight: '800' } }); m.addListener('click', function () { on(x); }); ms.push(m); bd.extend(pos); });
+        if (list.length > 1) gm.fitBounds(bd, 40); else if (list.length) { gm.setCenter(bd.getCenter()); gm.setZoom(17); }
+      },
+      go: function (p, z) { gm.setCenter({ lat: Number(p.lat), lng: Number(p.lng) }); gm.setZoom(z || 17); }
+    };
+  }); };
+  var useLeaflet = function () { return loadLeaflet().then(function (L) {
+    var box = el('#pl-map', sh); if (!box || !box.isConnected) return;
+    box.innerHTML = '';
+    var lm = L.map(box, { zoomControl: true }).setView([Number(c.lat), Number(c.lng)], 16);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(lm);
+    var pk = null, ms = [];
+    lm.on('click', function (e) { spot(e.latlng.lat, e.latlng.lng); });
+    map = {
+      pick: function (p) { if (pk) lm.removeLayer(pk); pk = L.marker([Number(p.lat), Number(p.lng)], { zIndexOffset: 1000 }).addTo(lm); },
+      pins: function (list, on) {
+        ms.forEach(function (m) { lm.removeLayer(m); }); ms = [];
+        list.forEach(function (x, i) { var m = L.marker([Number(x.lat), Number(x.lng)], { icon: L.divIcon({ className: '', html: '<div class="rpin">' + (i + 1) + '</div>', iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(lm); m.on('click', function () { on(x); }); ms.push(m); });
+        if (list.length > 1) lm.fitBounds(list.map(function (x) { return [Number(x.lat), Number(x.lng)]; }), { padding: [40, 40] }); else if (list.length) lm.setView([Number(list[0].lat), Number(list[0].lng)], 17);
+      },
+      go: function (p, z) { lm.setView([Number(p.lat), Number(p.lng)], z || 17); }
+    };
+  }); };
+  (S.D.mapsKey ? useGoogle().catch(useLeaflet) : useLeaflet()).catch(function (e) {
+    var box = el('#pl-map', sh);
+    if (box) box.innerHTML = '<p class="small" style="padding:12px;color:var(--bad)">' + esc(e.message) + ' 아래 「구글지도 앱에서 찾아 링크 붙여넣기」를 써 주세요.</p>';
+  });
+  // 이름으로 찾기 → 지도에 번호 핀, 목록이나 핀을 누르면 고름
+  var find = function () {
+    var q = el('#pl-q', sh).value.trim(); if (!q) return;
+    msg.textContent = '찾는 중…'; res.innerHTML = '';
+    call('searchPlace', { q: q }).then(function (r) {
+      var list = r.results || []; msg.textContent = list.length ? '' : '찾지 못했어요. 이름을 조금 바꿔 보세요.';
+      res.innerHTML = list.map(function (x, i) { return '<button class="vrow" data-pr="' + i + '" style="grid-template-columns:auto 1fr;margin-top:6px"><span class="ic">' + (i + 1) + '</span><span><div class="t">' + esc(x.name) + '</div><div class="s">' + esc(x.address || '') + '</div></span></button>'; }).join('');
+      if (map) map.pins(list, function (x) { choose(x); });
+      els('[data-pr]', res).forEach(function (b) { b.onclick = function () { var x = list[Number(b.dataset.pr)]; if (map) map.go(x); choose(x, !map); }; });
+    }).catch(function (e) { msg.textContent = e.message; });
+  };
+  el('#pl-find', sh).onclick = find;
+  el('#pl-q', sh).onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); find(); } };
+  // 구글지도 앱 링크 (접힌 칸)
+  el('#pl-open', sh).onclick = function () {
+    var q = el('#pl-q', sh).value.trim();
+    this.href = q ? 'https://www.google.com/maps/search/' + encodeURIComponent(q) + '/@' + c.lat + ',' + c.lng + ',15z' : 'https://www.google.com/maps/@' + c.lat + ',' + c.lng + ',16z';
+  };
+  var busy = false;
+  var go = function () {
+    var raw = el('#pl-link', sh).value, m = raw.match(/https?:\/\/\S+/), url = m ? m[0] : raw.trim();   // 구글지도 공유 글은 '장소 이름 + 링크'라 링크만 뽑음
+    if (!url || busy) return;
+    var local = parseMapUrlLocal(url);
+    busy = true; msg.textContent = '위치 찾는 중…';
+    (local ? Promise.resolve(local) : call('resolveMapLink', { url: url })).then(function (r) {
+      var nm = r.name || (m ? raw.slice(0, m.index).trim().split('\n')[0] : '') || el('#pl-q', sh).value.trim();
+      if (map) map.go(r);
+      choose({ name: nm, lat: r.lat, lng: r.lng, uri: /^https:\/\//.test(url) ? url : '' }, !map);
+    }).catch(function (e) { msg.textContent = e.message; }).then(function () { busy = false; });
+  };
+  el('#pl-go', sh).onclick = go;
+  el('#pl-link', sh).addEventListener('paste', function () { setTimeout(go, 50); });   // 붙여 넣으면 바로 찾음
+  el('#pl-paste', sh).onclick = function () {
+    if (!navigator.clipboard || !navigator.clipboard.readText) { msg.textContent = '링크 칸을 꾹 눌러 [붙여넣기]를 골라 주세요.'; return; }
+    navigator.clipboard.readText().then(function (t) { el('#pl-link', sh).value = t || ''; if (t) go(); else msg.textContent = '복사한 링크가 없어요.'; })
+      .catch(function () { msg.textContent = '링크 칸을 꾹 눌러 [붙여넣기]를 골라 주세요.'; });
+  };
 }
 
 function requestEdit(it) {
