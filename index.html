@@ -972,6 +972,7 @@ html.fab-dim .mic-fab,html.fab-dim .fab-rail{opacity:.12;pointer-events:none}   
 #printRep th,#printRep td{border:1px solid #bbb;padding:3px 5px;text-align:left;vertical-align:top}
 #printRep th{background:#eef5f0;font-weight:700;white-space:nowrap}
 #printRep td.n,#printRep th.n{text-align:right;white-space:nowrap}
+#printRep td.nw{white-space:nowrap}   /* 날짜·항목·낸 사람·종류·이름은 한 줄 (2026-12-02 사용자) */
 #printRep tr.tot td{font-weight:700;background:#f6f6f6}
 #printRep .note{color:#555;font-size:10px;margin:2px 0}
 #printRep .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -1000,7 +1001,7 @@ var $app = document.getElementById('app');
 
 /* 서버 주소: 구글 앱스 스크립트 웹앱 (GitHub Pages 화면이 여기로 요청을 보냄) */
 var EXEC_URL = 'https://script.google.com/macros/s/AKfycbxJBTN16c0RaJZqiaTon3on_HDKGRTvt9o22w4i4PMBY93OZB_-JeZH8cUjdRbzblVh/exec';   // 오사카 새 배포 주소로 바꿈
-var APP_VER = 'OS-56';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
+var APP_VER = 'OS-57';   // 화면을 고칠 때마다 올림 (정보 탭에 보임 → 폰이 새 화면인지 확인용)
 var IN_GAS =!!(window.google && google.script && google.script.run);   // 앱스 스크립트 화면 또는 내 PC 미리보기
 
 /* 두 번 저장 막기: 단추를 누른 그 순간 서버 요청이 나가면, 답이 올 때까지 그 단추를 잠금('저장 중…') */
@@ -4540,7 +4541,7 @@ function baht(n) { var v = Math.round(Number(n) * 100) / 100; return (v < 0 ? '-
 function r100(r) { return num(Math.round(Number(r) * 100)) + '원'; }   // 100엔당 원 (단추용, 소수 없이)
 function rateTxt(r) { r = Number(r) || 0; return '¥100 = ' + num(Math.round(r * 10000) / 100) + '원'; }
 function bahtInt(n) { return baht(Math.round(Number(n) || 0)); }   // 엔, 소수 없이 (좁은 칸용)
-function wonShort(n) { n = Math.round(n); if (Math.abs(n) >= 10000) return (Math.round(n / 1000) / 10) + '만원'; return num(n) + '원'; }
+function wonShort(n) { n = Math.round(n); if (Math.abs(n) >= 10000) return (Math.round(n / 1000) / 10).toLocaleString('ko-KR', { maximumFractionDigits: 1 }) + '만원'; return num(n) + '원'; }   // 2,383.1만원 — 천 단위 쉼표 (2026-12-02 교차 검증: 여행 마무리와 맞춤)
 /* 정산·경비는 가정 단위: 회원 탭 family 칸(남편 이름)이 같은 사람은 한 몫. family가 비었으면 자기 이름 (오사카 2026-11-24) */
 function memberNames() { var out = []; S.D.members.forEach(function (m) { var f = m.family || m.name; if (out.indexOf(f) < 0) out.push(f); }); return out; }
 function allNames() { return S.D.members.map(function (m) { return m.name; }); }
@@ -5030,7 +5031,7 @@ function viewSettle(c) {
   html += '</div>';
 
   // 항목별 · 날짜별
-  html += '<div class="card"><b>📊 어디에 썼나</b>' + Object.keys(c.byCat).sort(function (a, b) { return c.byCat[b] - c.byCat[a]; }).map(function (k) {
+  html += '<div class="card"><b>📊 어디에 썼나</b>' + catOrder(c.byCat).map(function (k) {
     return '<div class="cat"><span>' + catIcon(k) + ' ' + esc(k) + '</span><div class="bar-bg"><div class="bar-fg" style="width:' + (c.byCat[k] / maxCat * 100) + '%"></div></div><b class="cat-amt">' + won(Math.round(c.byCat[k] * c.rate)) + '<small>' + bahtInt(c.byCat[k]) + '</small></b></div>';   // 원화 크게·엔 작게 (2026-11-30 사용자)
   }).join('') +
   '<div class="small muted" style="margin-top:8px">날짜별: ' + Object.keys(c.byDay).sort().map(function (d) { return md(d) + ' ' + wonShort(c.byDay[d] * c.rate); }).join(' · ') + '</div></div>';
@@ -6346,13 +6347,13 @@ function reportTables() {
     rows: names.map(function (n) { return [n, R(c.paid[n]), R(c.owed[n]), R(c.bal[n]), c.net[n], R(c.support[n] || 0), R(c.enjoyed[n]), settleOn('confirm', n, sig) ? '✓' : '']; }),
     note: '낸 공동경비: 내 카드·현금으로 대신 낸 공동경비(지원 빼고) · 나눠 낼 몫: 그 공동경비를 함께한 사람 수로 나눈 내 몫 · 차액 = 낸 공동경비 − 나눠 낼 몫 · 누린 금액: 공금·지원 포함 모든 지출의 내 몫(참고) · 원 = 엔 × 정산 환율 ' + rateTxt(rate) + ' (받을·보낼 돈은 송금 목록과 같은 금액)' });
   /* 항목별·날짜별 줄은 현지 경비(여행 중·뒤)만 → 여행 전(계약금·잔금)을 한 줄로 더하고, 합계 = 위 줄을 더한 값 (2026-12-02 사용자: 합계가 위 칸의 합이 아님) */
-  var cats = Object.keys(c.byCat).sort(function (a, b) { return c.byCat[b] - c.byCat[a]; });
+  var cats = catOrder(c.byCat);
   var preRow = function (lb) { return c.byPhase.pre ? [[lb, R(c.byPhase.pre), Y(c.byPhase.pre)]] : []; };
   var sumRow = function (rows, lb) { return [lb, rows.reduce(function (t, r) { return t + r[1]; }, 0), rows.reduce(function (t, r) { return t + r[2]; }, 0)]; };
   var pct = function (v) { return c.total ? Math.round(v / c.total * 1000) / 10 + '%' : ''; };
-  var catRows = cats.map(function (k) { return [k, R(c.byCat[k]), Y(c.byCat[k])]; }).concat(preRow('✈️ 여행 전 (계약금·잔금 등)'));
+  var catRows = preRow('✈️ 여행 전 (계약금·잔금 등)').concat(cats.map(function (k) { return [k, R(c.byCat[k]), Y(c.byCat[k])]; }));   // 여행 전을 맨 위로 (2026-12-02 사용자)
   T.push({ id: 'cat', title: '어디에 썼나 (항목별)', head: ['항목', '원', '엔', '비율'],
-    rows: catRows.map(function (r, i) { return r.concat([pct(i < cats.length ? c.byCat[cats[i]] : c.byPhase.pre)]); }).concat([sumRow(catRows, '합계').concat(['100%'])]), total: true });
+    rows: catRows.map(function (r, i) { var pre = c.byPhase.pre ? 1 : 0; return r.concat([pct(i < pre ? c.byPhase.pre : c.byCat[cats[i - pre]])]); }).concat([sumRow(catRows, '합계').concat(['100%'])]), total: true });
   var dayRows = preRow('✈️ 여행 전').concat(Object.keys(c.byDay).sort().map(function (d) { return [md(d) + '(' + wd(d) + ')', R(c.byDay[d]), Y(c.byDay[d])]; }));
   T.push({ id: 'day', title: '날짜별', head: ['날짜', '원', '엔'], rows: dayRows.concat([sumRow(dayRows, '합계')]), total: true });
   T.push({ id: 'exp', title: '지출 내역', head: ['날짜', '항목', '내용', '원', '엔', '낸 사람', '종류', '지원(엔)', '함께한 사람', '인원', '메모', '적은 사람'],
@@ -6371,6 +6372,8 @@ function reportTables() {
     rows: F.uses.map(function (u) { return [u.date, String(u.title || '').replace(/^💱\s*/, ''), Number(String(u.amount).replace(/,/g, '')) || 0, u.by, u.memo]; }) });
   return T;
 }
+/* 항목 순서: 많이 쓴 순, '기타'는 늘 맨 끝 (2026-12-02 사용자) */
+function catOrder(by) { return Object.keys(by).sort(function (a, b) { return (a === '기타') - (b === '기타') || by[b] - by[a]; }); }
 function round2(n) { return Math.round(Number(n) * 100) / 100; }
 function tripTitle() { return (S.D.settings && S.D.settings.trip_title) || document.title || '여행'; }
 function tripRange() { var ds = dates(); return ds.length ? ds[0] + ' ~ ' + ds[ds.length - 1] : ''; }
@@ -6378,7 +6381,8 @@ function tripRange() { var ds = dates(); return ds.length ? ds[0] + ' ~ ' + ds[d
 /* 인쇄 · PDF: 정산 보고서만 깔끔하게 (폰에서는 인쇄 → PDF로 저장) */
 function printReport() {
   var T = reportTables(), by = {}; T.forEach(function (t) { by[t.id] = t; });
-  function cell(v, i, head) { var isNum = typeof v === 'number'; return '<td' + (isNum ? ' class="n"' : '') + '>' + (isNum ? num(v) : esc(v === undefined || v === null ? '' : v)) + '</td>'; }
+  var NW = /^(날짜|항목|낸 사람|종류|이름|보내는 사람|받는 사람|구분)$/;   // 짧은 칸: 한 줄로
+  function cell(v, i, head) { var isNum = typeof v === 'number'; return '<td' + (isNum ? ' class="n"' : NW.test(head[i]) ? ' class="nw"' : '') + '>' + (isNum ? num(v) : esc(v === undefined || v === null ? '' : v)) + '</td>'; }
   function table(t, cols) {
     if (!t) return '';
     var idx = cols || t.head.map(function (_, i) { return i; });
